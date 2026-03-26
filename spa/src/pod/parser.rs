@@ -124,7 +124,7 @@ impl<'a> Parser<'a> {
 
         let mut pos = self.pos + 16;
 
-        while pos + child_size < total_size {
+        while pos + child_size <= self.pos + total_size {
             parse_item(child_type, &self.data[pos..pos + child_size])?;
             pos += child_size;
         }
