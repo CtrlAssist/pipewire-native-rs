@@ -350,12 +350,14 @@ impl Client {
         } else {
             // Relative path
             if let Some(runtime_dir) = get_runtime_dir() {
-                if self
-                    .try_connect_local_socket(Some(&runtime_dir), &remote_name, &done_cb)
-                    .is_ok()
-                {
-                    // Connect via runtime dir worked
-                    return Ok(());
+                match self.try_connect_local_socket(Some(&runtime_dir), &remote_name, &done_cb) {
+                    Ok(_) => {
+                        // Connect via runtime dir worked
+                        return Ok(());
+                    }
+                    Err(e) => {
+                        debug!("Could not connect: {e}");
+                    }
                 }
             }
 
