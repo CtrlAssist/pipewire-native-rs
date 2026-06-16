@@ -31,10 +31,16 @@ use pipewire_native::{
     some_closure, types, Id,
 };
 
-#[allow(unused)]
 struct TestContext {
+    #[allow(unused)]
     runtime_dir: tempfile::TempDir,
     pipewire: std::process::Child,
+}
+
+impl Drop for TestContext {
+    fn drop(&mut self) {
+        let _ = self.pipewire.kill();
+    }
 }
 
 fn start_pipewire() -> TestContext {
@@ -189,7 +195,7 @@ fn destroy_nodes(registry: &Registry, objects: &Objects) {
 
 #[test]
 fn test_lib() {
-    let _test_context = start_pipewire();
+    let test_context = start_pipewire();
 
     pipewire::init();
 
@@ -394,4 +400,6 @@ fn test_lib() {
     assert_eq!(objects.map.read().unwrap().len(), 0);
     assert!(objects.input_node.read().unwrap().is_none());
     assert!(objects.output_node.read().unwrap().is_none());
+
+    drop(test_context)
 }
