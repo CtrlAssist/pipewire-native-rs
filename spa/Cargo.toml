@@ -15,7 +15,7 @@ pipewire-native-macros.workspace = true
 
 [dev-dependencies]
 # For tests
-libspa = "0.8.0"
+libspa = "0.10.0"
 
 [build-dependencies]
 cc = "1.2.22"
