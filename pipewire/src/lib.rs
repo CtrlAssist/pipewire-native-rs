@@ -90,7 +90,7 @@ pub use refcounted::*;
 
 // pub use so users of closure! don't need to import paste themselves
 #[doc(hidden)]
-pub use paste::paste;
+pub use pastey::paste;
 
 /// Represents an object identifier
 pub type Id = u32;

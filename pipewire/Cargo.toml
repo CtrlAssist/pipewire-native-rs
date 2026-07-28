@@ -10,7 +10,7 @@ edition.workspace = true
 bitflags.workspace = true
 libc.workspace = true
 parking_lot = { version = "0.12.4", features = ["arc_lock"] }
-paste = "1.0.15"
+pastey = "0.2.3"
 pipewire-native-macros.workspace = true
 pipewire-native-spa.workspace = true
 tinyjson = "2.5.1"

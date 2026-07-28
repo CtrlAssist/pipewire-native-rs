@@ -78,7 +78,7 @@ macro_rules! refcounted {
             $($body:tt)*
         }
     ) => {
-        paste::paste! {
+        pastey::paste! {
             $(#[$($attrs)*])*
             #[derive(Clone)]
             $visibility struct $name $(<$($generic $(: $bound)?),*>)? {
