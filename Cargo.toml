@@ -4,7 +4,7 @@ members = ["macros", "pipewire", "spa", "tools"]
 default-members = ["macros", "pipewire", "spa", "tools"]
 
 [workspace.package]
-version = "0.1.4"
+version = "0.2.0"
 license = "MIT"
 repository = "https://gitlab.freedesktop.org/pipewire/pipewire-native-rs"
 edition = "2021"
@@ -12,7 +12,7 @@ edition = "2021"
 [workspace.dependencies]
 bitflags = "2.8.0"
 libc = "0.2.172"
-pipewire-native-macros = { path = "macros", version = "0.1" }
-pipewire-native-spa = { path = "spa", version = "0.1" }
-pipewire-native = { path = "pipewire", version = "0.1" }
-pipewire-native-tools = { path = "tools", version = "0.1" }
+pipewire-native-macros = { path = "macros", version = "0.2" }
+pipewire-native-spa = { path = "spa", version = "0.2" }
+pipewire-native = { path = "pipewire", version = "0.2" }
+pipewire-native-tools = { path = "tools", version = "0.2" }

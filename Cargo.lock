@@ -741,7 +741,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
 name = "pipewire-native"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "bitflags",
  "libc",
@@ -757,7 +757,7 @@ dependencies = [
 
 [[package]]
 name = "pipewire-native-macros"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "pipewire-native-spa",
  "proc-macro2",
@@ -767,7 +767,7 @@ dependencies = [
 
 [[package]]
 name = "pipewire-native-spa"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "bitflags",
  "cc",
@@ -781,7 +781,7 @@ dependencies = [
 
 [[package]]
 name = "pipewire-native-tools"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "crossterm 0.29.0",
  "pipewire-native",
