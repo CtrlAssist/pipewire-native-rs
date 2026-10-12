@@ -82,9 +82,9 @@ bitflags! {
 /// Represents the current state of a node.
 pub enum NodeState {
     /// Node is in an error state.
-    Error,
+    Error = u32::MAX,
     /// Node is being created.
-    Creating,
+    Creating = 0,
     /// Node is suspended.
     Suspended,
     /// Node is running, but no port is active.
