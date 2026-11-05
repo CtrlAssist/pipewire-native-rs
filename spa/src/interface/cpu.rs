@@ -3,7 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 
 use bitflags::bitflags;
-use std::{any::Any, pin::Pin};
+use core::any::Any;
+use core::fmt;
+use core::pin::Pin;
 
 use pipewire_native_macros::EnumU32;
 
@@ -130,8 +132,8 @@ pub enum CpuVm {
     PowerVm = (1 << 14),
 }
 
-impl std::fmt::Display for CpuVm {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for CpuVm {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let res = match self {
             CpuVm::None => "0",
             CpuVm::Other => "other",

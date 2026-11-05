@@ -2,7 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::ffi::{c_char, CStr, CString};
+use core::ffi::{c_char, CStr};
+use core::fmt;
+use core::ptr::null_mut;
+use std::ffi::CString;
 
 #[repr(C)]
 struct Item {
@@ -23,7 +26,7 @@ impl Dict {
             return Dict {
                 flags: 0,
                 n_items: 0,
-                items: std::ptr::null_mut(),
+                items: null_mut(),
             };
         }
 
@@ -46,7 +49,7 @@ impl Dict {
     pub fn items(&self) -> Vec<(&str, &str)> {
         let mut ret = vec![];
         let boxed = unsafe {
-            let slice = std::slice::from_raw_parts_mut(self.items, self.n_items as usize);
+            let slice = core::slice::from_raw_parts_mut(self.items, self.n_items as usize);
             Box::from_raw(slice)
         };
 
@@ -68,7 +71,7 @@ impl Dict {
     pub fn lookup<'a>(&'a self, key: &str) -> Option<&'a str> {
         let mut ret = None;
         let boxed = unsafe {
-            let slice = std::slice::from_raw_parts_mut(self.items, self.n_items as usize);
+            let slice = core::slice::from_raw_parts_mut(self.items, self.n_items as usize);
             Box::from_raw(slice)
         };
 
@@ -99,7 +102,7 @@ impl Drop for Dict {
         }
 
         unsafe {
-            let slice = std::slice::from_raw_parts_mut(self.items, self.n_items as usize);
+            let slice = core::slice::from_raw_parts_mut(self.items, self.n_items as usize);
             let boxed = Box::from_raw(slice);
 
             for ref mut item in boxed {
@@ -110,8 +113,8 @@ impl Drop for Dict {
     }
 }
 
-impl std::fmt::Debug for Dict {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Debug for Dict {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{{ ")?;
         for item in self.items() {
             write!(f, "{} = {}, ", item.0, item.1,)?;

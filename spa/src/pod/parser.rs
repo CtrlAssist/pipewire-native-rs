@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::marker::PhantomData;
+
 use crate::param::ParamObject;
 
 use super::types::{Choice, Fd, Fraction, Id, ObjectType, Pointer, PropertyFlags, Rectangle, Type};
@@ -397,7 +399,7 @@ impl<'a> Parser<'a> {
 pub struct ObjectParser<'a, K> {
     data: &'a [u8],
     pos: usize,
-    phantom: std::marker::PhantomData<K>,
+    phantom: PhantomData<K>,
 }
 
 impl<'a, K> ObjectParser<'a, K> {
@@ -405,7 +407,7 @@ impl<'a, K> ObjectParser<'a, K> {
         ObjectParser {
             data,
             pos: 0,
-            phantom: std::marker::PhantomData,
+            phantom: PhantomData,
         }
     }
 

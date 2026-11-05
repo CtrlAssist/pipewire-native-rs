@@ -2,7 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{any::Any, ffi::CStr, pin::Pin};
+use core::any::Any;
+use core::ffi::CStr;
+use core::fmt;
+use core::pin::Pin;
 
 use pipewire_native_macros::EnumU32;
 
@@ -61,7 +64,7 @@ pub struct LogImpl {
         file: &CStr,
         line: i32,
         func: &CStr,
-        args: std::fmt::Arguments,
+        args: fmt::Arguments,
     ),
     pub logt: fn(
         this: &LogImpl,
@@ -70,19 +73,12 @@ pub struct LogImpl {
         file: &CStr,
         line: i32,
         func: &CStr,
-        args: std::fmt::Arguments,
+        args: fmt::Arguments,
     ),
 }
 
 impl LogImpl {
-    pub fn log(
-        &self,
-        level: LogLevel,
-        file: &CStr,
-        line: i32,
-        func: &CStr,
-        args: std::fmt::Arguments,
-    ) {
+    pub fn log(&self, level: LogLevel, file: &CStr, line: i32, func: &CStr, args: fmt::Arguments) {
         (self.log)(self, level, file, line, func, args)
     }
 
@@ -93,7 +89,7 @@ impl LogImpl {
         file: &CStr,
         line: i32,
         func: &CStr,
-        args: std::fmt::Arguments,
+        args: fmt::Arguments,
     ) {
         (self.logt)(self, level, topic, file, line, func, args)
     }

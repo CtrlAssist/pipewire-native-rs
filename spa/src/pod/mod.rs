@@ -7,7 +7,8 @@ pub mod format;
 pub mod parser;
 pub mod types;
 
-use std::ffi::c_void;
+use core::ffi::c_void;
+use core::fmt;
 use std::os::fd::RawFd;
 
 use types::{Choice, Fd, Fraction, Id, Pointer, Property, PropertyFlags, Rectangle, Type};
@@ -18,9 +19,9 @@ pub enum Error {
     NoSpace,
 }
 
-impl From<Error> for std::fmt::Error {
+impl From<Error> for fmt::Error {
     fn from(_value: Error) -> Self {
-        std::fmt::Error
+        fmt::Error
     }
 }
 
@@ -594,7 +595,7 @@ impl Pod for Pointer {
     type DecodesTo = Pointer;
 
     fn encode(&self, data: &mut [u8]) -> Result<usize, Error> {
-        let ptr_size = std::mem::size_of::<*const c_void>();
+        let ptr_size = core::mem::size_of::<*const c_void>();
         let size = 4 /* type */ + 4 /* _padding */ + ptr_size /* pointer */;
 
         // size + type + type_of_ptr + 4 (padding_) + ptr + (maybe padding for u32ptr)
@@ -618,7 +619,7 @@ impl Pod for Pointer {
 
     fn decode(data: &[u8]) -> Result<(Pointer, usize), Error> {
         let size = u32::from_ne_bytes(data[0..4].try_into().unwrap()) as usize;
-        let ptr_size = std::mem::size_of::<*const c_void>();
+        let ptr_size = core::mem::size_of::<*const c_void>();
         let padding = 8 - ptr_size;
 
         if data.len() < 24 {

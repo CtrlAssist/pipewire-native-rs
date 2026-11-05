@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::ffi::{c_char, c_int, c_void, CStr};
+use core::ffi::{c_char, c_int, c_void, CStr};
+use core::ptr::{null, null_mut};
 use std::io;
 use std::path::PathBuf;
 
@@ -117,7 +118,7 @@ impl HandleFactory for CHandleFactoryImpl {
         unsafe {
             let info_ptr = match &info {
                 Some(i) => i.as_raw(),
-                None => std::ptr::null(),
+                None => null(),
             };
             let size = (self.factory.as_ref().unwrap().get_size)(self.factory, info_ptr);
             let handle = libc::calloc(1, size) as *mut CHandle;
@@ -142,7 +143,7 @@ impl HandleFactory for CHandleFactoryImpl {
 
     fn enum_interface_info(&self) -> Vec<crate::interface::plugin::InterfaceInfo> {
         let mut interfaces = vec![];
-        let info: *mut CInterfaceInfo = std::ptr::null_mut();
+        let info: *mut CInterfaceInfo = null_mut();
         let mut i: u32 = 0;
 
         loop {
@@ -192,7 +193,7 @@ impl Handle for CHandleImpl {
     }
 
     fn get_interface(&self, type_: &str) -> Option<Box<dyn Interface>> {
-        let mut iface: *mut CInterface = std::ptr::null_mut();
+        let mut iface: *mut CInterface = null_mut();
 
         unsafe {
             (self.handle.as_ref().unwrap().get_interface)(
@@ -225,7 +226,7 @@ pub fn load(path: &PathBuf) -> Result<Plugin, String> {
             .get(ENTRYPOINT.as_bytes())
             .map_err(|e| format!("{}", e))?;
 
-        let h: *mut CHandleFactory = std::ptr::null_mut();
+        let h: *mut CHandleFactory = null_mut();
         let h_ptr: *const *mut CHandleFactory = &h;
         let mut i: u32 = 0;
         let i_ptr: *mut u32 = &mut i;

@@ -2,12 +2,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{
-    collections::HashMap,
-    ffi::{c_void, CStr, CString},
-    pin::Pin,
-    sync::Arc,
-};
+use core::ffi::{c_void, CStr};
+use core::pin::Pin;
+use std::{collections::HashMap, ffi::CString, sync::Arc};
 
 use cpu::CpuImpl;
 use ffi::{CInterface, CSupport};

@@ -2,9 +2,12 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::time::Duration;
+use std::collections::HashMap;
 use std::io::{pipe, Write};
 use std::os::fd::{AsRawFd, RawFd};
 use std::path::PathBuf;
+use std::sync::{LazyLock, Mutex};
 
 use pipewire_native_spa::dict::Dict;
 use pipewire_native_spa::flags;
@@ -14,10 +17,6 @@ use pipewire_native_spa::interface::log::{LogImpl, LogLevel};
 use pipewire_native_spa::interface::r#loop::{LoopControlImpl, LoopImpl, LoopUtilsImpl};
 use pipewire_native_spa::interface::system::SystemImpl;
 use pipewire_native_spa::support::ffi;
-
-use std::collections::HashMap;
-use std::sync::{LazyLock, Mutex};
-use std::time::Duration;
 
 const IO_CB: &str = "IO";
 const EVENT_CB: &str = "EVENT";

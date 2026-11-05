@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 
-use std::ffi::{c_int, c_uint, c_void, CString};
+use core::ffi::{c_char, c_int, c_uint, c_void};
+use std::ffi::CString;
 
 use crate::interface;
 use crate::interface::cpu::{CpuFlags, CpuImpl, CpuVm};
@@ -189,7 +190,7 @@ static CPU_METHODS: CCpuMethods = CCpuMethods {
 
 pub(crate) unsafe fn make_native(cpu: &CpuImpl) -> *mut CInterface {
     let c_cpu: *mut CCpu =
-        unsafe { libc::calloc(1, std::mem::size_of::<CCpu>() as libc::size_t) as *mut CCpu };
+        unsafe { libc::calloc(1, core::mem::size_of::<CCpu>() as libc::size_t) as *mut CCpu };
     let c_cpu = unsafe { &mut *c_cpu };
 
     c_cpu.iface.version = 0;
@@ -202,7 +203,7 @@ pub(crate) unsafe fn make_native(cpu: &CpuImpl) -> *mut CInterface {
 
 pub(crate) unsafe fn free_native(c_cpu: *mut CInterface) {
     unsafe {
-        let _ = CString::from_raw((*c_cpu).type_ as *mut std::ffi::c_char);
+        let _ = CString::from_raw((*c_cpu).type_ as *mut c_char);
         libc::free(c_cpu as *mut c_void);
     }
 }

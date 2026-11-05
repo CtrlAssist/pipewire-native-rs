@@ -2,7 +2,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{any::Any, io, pin::Pin};
+use core::any::Any;
+use core::pin::Pin;
+use std::io;
 
 use crate::dict::Dict;
 

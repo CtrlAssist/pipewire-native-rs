@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{
-    any::Any,
-    ffi::{c_int, c_void, CString},
-};
+use core::any::Any;
+use core::ffi::{c_char, c_int, c_void};
+use core::ptr::null_mut;
+use std::ffi::CString;
 
 use crate::{
     dict::Dict,
@@ -53,7 +53,7 @@ struct CThreadUtilsMethods {
 
 pub(crate) unsafe fn make_native(thread_utils: &ThreadUtilsImpl) -> *mut CInterface {
     let c_thread_utils: *mut CThreadUtils = unsafe {
-        libc::calloc(1, std::mem::size_of::<CThreadUtils>() as libc::size_t) as *mut CThreadUtils
+        libc::calloc(1, core::mem::size_of::<CThreadUtils>() as libc::size_t) as *mut CThreadUtils
     };
     let c_thread_utils = unsafe { &mut *c_thread_utils };
 
@@ -68,7 +68,7 @@ pub(crate) unsafe fn make_native(thread_utils: &ThreadUtilsImpl) -> *mut CInterf
 
 pub(crate) unsafe fn free_native(c_thread_utils: *mut CInterface) {
     unsafe {
-        let _ = CString::from_raw((*c_thread_utils).type_ as *mut std::ffi::c_char);
+        let _ = CString::from_raw((*c_thread_utils).type_ as *mut c_char);
         libc::free(c_thread_utils as *mut c_void);
     }
 }
@@ -122,7 +122,7 @@ impl ThreadUtilsCIface {
 
         match thread {
             Some(t) => Box::into_raw(t.inner) as *mut c_void as *mut CThread,
-            None => std::ptr::null_mut(),
+            None => null_mut(),
         }
     }
 

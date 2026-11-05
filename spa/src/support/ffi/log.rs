@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{
-    any::Any,
-    ffi::{c_char, c_int, c_void, CStr, CString},
-};
+use core::any::Any;
+use core::ffi::{c_char, c_int, c_void, CStr};
+use core::fmt;
+use std::ffi::CString;
 
 use crate::interface::ffi::CInterface;
 use crate::interface::log::{LogImpl, LogLevel, LogTopic};
@@ -121,7 +121,7 @@ impl CLogImpl {
         file: &CStr,
         line: i32,
         func: &CStr,
-        args: std::fmt::Arguments,
+        args: fmt::Arguments,
     ) {
         if level > this.level {
             return;
@@ -160,7 +160,7 @@ impl CLogImpl {
         file: &CStr,
         line: i32,
         func: &CStr,
-        args: std::fmt::Arguments,
+        args: fmt::Arguments,
     ) {
         if (topic.has_custom_level && level > topic.level)
             || (!topic.has_custom_level && level > this.level)

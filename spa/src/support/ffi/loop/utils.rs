@@ -3,13 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 //
-use std::{
-    collections::HashMap,
-    ffi::{c_int, c_uint, c_ulong, c_void, CString},
-    io,
-    os::fd::RawFd,
-    pin::Pin,
-};
+
+use core::ffi::{c_char, c_int, c_uint, c_ulong, c_void};
+use core::pin::Pin;
+use core::ptr::{null, null_mut};
+use std::{collections::HashMap, ffi::CString, io, os::fd::RawFd};
 
 use crate::interface::r#loop::*;
 use crate::{flags, interface::ffi::CSource};
@@ -130,7 +128,7 @@ impl CLoopUtilsImpl {
         let mut source = Box::pin(LoopUtilsSource {
             cb: LoopUtilsSourceCb::Io(func),
             mask,
-            inner: Box::new(std::ptr::null_mut::<CSource>()),
+            inner: Box::new(null_mut::<CSource>()),
         });
 
         let c_source = unsafe {
@@ -189,7 +187,7 @@ impl CLoopUtilsImpl {
         let mut source = Box::pin(LoopUtilsSource {
             cb: LoopUtilsSourceCb::Idle(func),
             mask: flags::Io::IN,
-            inner: Box::new(std::ptr::null_mut::<CSource>()),
+            inner: Box::new(null_mut::<CSource>()),
         });
 
         let c_source = unsafe {
@@ -243,7 +241,7 @@ impl CLoopUtilsImpl {
         let mut source = Box::pin(LoopUtilsSource {
             cb: LoopUtilsSourceCb::Event(func),
             mask: flags::Io::IN,
-            inner: Box::new(std::ptr::null_mut::<CSource>()),
+            inner: Box::new(null_mut::<CSource>()),
         });
 
         let c_source = unsafe {
@@ -295,7 +293,7 @@ impl CLoopUtilsImpl {
         let mut source = Box::pin(LoopUtilsSource {
             cb: LoopUtilsSourceCb::Timer(func),
             mask: flags::Io::IN,
-            inner: Box::new(std::ptr::null_mut::<CSource>()),
+            inner: Box::new(null_mut::<CSource>()),
         });
 
         let c_source = unsafe {
@@ -327,7 +325,7 @@ impl CLoopUtilsImpl {
 
         let interval = match interval {
             Some(i) => i as &libc::timespec,
-            None => std::ptr::null(),
+            None => null(),
         };
 
         result_from(unsafe {
@@ -358,7 +356,7 @@ impl CLoopUtilsImpl {
         let mut source = Box::pin(LoopUtilsSource {
             cb: LoopUtilsSourceCb::Signal(func),
             mask: flags::Io::IN,
-            inner: Box::new(std::ptr::null_mut::<CSource>()),
+            inner: Box::new(null_mut::<CSource>()),
         });
 
         let c_source = unsafe {
@@ -412,7 +410,7 @@ impl LoopUtilsCIface {
         let data = SendRawPointerMut(data);
 
         let Some(io_mask) = flags::Io::from_bits(mask) else {
-            return std::ptr::null_mut();
+            return null_mut();
         };
 
         let source = match loop_utils.add_io(
@@ -425,7 +423,7 @@ impl LoopUtilsCIface {
             }),
         ) {
             Some(s) => s,
-            None => return std::ptr::null_mut(),
+            None => return null_mut(),
         };
         let c_source = *source.inner.downcast_ref::<*mut CSource>().unwrap();
 
@@ -469,7 +467,7 @@ impl LoopUtilsCIface {
             }),
         ) {
             Some(s) => s,
-            None => return std::ptr::null_mut(),
+            None => return null_mut(),
         };
         let c_source = *source.inner.downcast_ref::<*mut CSource>().unwrap();
 
@@ -506,7 +504,7 @@ impl LoopUtilsCIface {
             func(data.0, count)
         })) {
             Some(s) => s,
-            None => return std::ptr::null_mut(),
+            None => return null_mut(),
         };
         let c_source = *source.inner.downcast_ref::<*mut CSource>().unwrap();
 
@@ -543,7 +541,7 @@ impl LoopUtilsCIface {
             func(data.0, exp)
         })) {
             Some(s) => s,
-            None => return std::ptr::null_mut(),
+            None => return null_mut(),
         };
         let c_source = *source.inner.downcast_ref::<*mut CSource>().unwrap();
 
@@ -596,7 +594,7 @@ impl LoopUtilsCIface {
             }),
         ) {
             Some(s) => s,
-            None => return std::ptr::null_mut(),
+            None => return null_mut(),
         };
         let c_source = *source.inner.downcast_ref::<*mut CSource>().unwrap();
 
@@ -632,7 +630,7 @@ static LOOP_UTILS_METHODS: CLoopUtilsMethods = CLoopUtilsMethods {
 
 pub(crate) unsafe fn make_native(loop_utils: &LoopUtilsImpl) -> *mut CInterface {
     let c_loop_utils: *mut CLoopUtils = unsafe {
-        libc::calloc(1, std::mem::size_of::<CLoopUtils>() as libc::size_t) as *mut CLoopUtils
+        libc::calloc(1, core::mem::size_of::<CLoopUtils>() as libc::size_t) as *mut CLoopUtils
     };
 
     let loop_utils_iface = Box::pin(LoopUtilsCIface {
@@ -653,7 +651,7 @@ pub(crate) unsafe fn make_native(loop_utils: &LoopUtilsImpl) -> *mut CInterface 
 
 pub(crate) unsafe fn free_native(c_loop_util: *mut CInterface) {
     unsafe {
-        let _ = CString::from_raw((*c_loop_util).type_ as *mut std::ffi::c_char);
+        let _ = CString::from_raw((*c_loop_util).type_ as *mut c_char);
         libc::free(c_loop_util as *mut c_void);
     }
 }

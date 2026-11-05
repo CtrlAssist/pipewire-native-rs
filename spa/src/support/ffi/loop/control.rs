@@ -2,10 +2,12 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 
-use std::ffi::{c_int, c_uint, c_void, CString};
+use core::ffi::{c_char, c_int, c_uint, c_void};
+use core::ptr::null;
+use core::time::Duration;
+use std::ffi::CString;
 use std::io;
 use std::sync::{Arc, Mutex, RwLock};
-use std::time::Duration;
 
 use crate::emit_hook;
 use crate::hook::{HookId, HookList};
@@ -227,7 +229,7 @@ impl CLoopControlImpl {
 
         unsafe {
             #[allow(clippy::cmp_null)]
-            if (*funcs).lock as *const c_void != std::ptr::null() {
+            if (*funcs).lock as *const c_void != null() {
                 result_from(((*funcs).lock)(methods.iface.cb.data))
             } else {
                 Err(io::Error::from(io::ErrorKind::Unsupported))
@@ -244,7 +246,7 @@ impl CLoopControlImpl {
 
         unsafe {
             #[allow(clippy::cmp_null)]
-            if (*funcs).lock as *const c_void != std::ptr::null() {
+            if (*funcs).lock as *const c_void != null() {
                 result_from(((*funcs).unlock)(methods.iface.cb.data))
             } else {
                 Err(io::Error::from(io::ErrorKind::Unsupported))
@@ -368,13 +370,13 @@ impl ControlMethodsIface {
         let id = control_methods_impl.add_hook(LoopControlHooks {
             before: Some(Box::new(move || {
                 #[allow(clippy::cmp_null)]
-                if before as *const c_void != std::ptr::null() {
+                if before as *const c_void != null() {
                     (before)(data);
                 }
             })),
             after: Some(Box::new(move || {
                 #[allow(clippy::cmp_null)]
-                if after as *const c_void != std::ptr::null() {
+                if after as *const c_void != null() {
                     (after)(data);
                 }
             })),
@@ -476,7 +478,7 @@ impl ControlMethodsIface {
 
 pub(crate) unsafe fn make_native(loop_ctrl: &LoopControlImpl) -> *mut CInterface {
     let c_ctrl_methods: *mut CLoopControlIface = unsafe {
-        libc::calloc(1, std::mem::size_of::<CLoopControlIface>() as libc::size_t)
+        libc::calloc(1, core::mem::size_of::<CLoopControlIface>() as libc::size_t)
             as *mut CLoopControlIface
     };
     let c_ctrl_methods = unsafe { &mut *c_ctrl_methods };
@@ -492,7 +494,7 @@ pub(crate) unsafe fn make_native(loop_ctrl: &LoopControlImpl) -> *mut CInterface
 
 pub(crate) unsafe fn free_native(c_loop_ctrl: *mut CInterface) {
     unsafe {
-        let _ = CString::from_raw((*c_loop_ctrl).type_ as *mut std::ffi::c_char);
+        let _ = CString::from_raw((*c_loop_ctrl).type_ as *mut c_char);
         libc::free(c_loop_ctrl as *mut c_void);
     }
 }

@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::any::Any;
+use core::any::Any;
+use core::pin::Pin;
 use std::collections::HashMap;
 use std::io;
 use std::os::fd::RawFd;
-use std::pin::Pin;
 
 use crate::interface::plugin::HandleFactory;
 use crate::interface::r#loop::{self, InvokeFn, Source};

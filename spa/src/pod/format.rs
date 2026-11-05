@@ -2,13 +2,15 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::fmt;
+
 use super::{
     parser, types::Type, Choice, Error, Fraction, Id, Pod, Primitive, RawPod, RawPodOwned,
     Rectangle,
 };
 
-impl<'a> std::fmt::Debug for RawPod<'a> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl<'a> fmt::Debug for RawPod<'a> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
             "RawPod {{ type: {:?}, size: {} }}",
@@ -17,8 +19,8 @@ impl<'a> std::fmt::Debug for RawPod<'a> {
     }
 }
 
-impl<'a> std::fmt::Display for RawPod<'a> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl<'a> fmt::Display for RawPod<'a> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.type_.is_primitive() {
             write_primitive(f, self.type_, &self.data[8..self.size])
         } else {
@@ -126,11 +128,7 @@ impl<'a> std::fmt::Display for RawPod<'a> {
     }
 }
 
-fn write_primitive(
-    f: &mut std::fmt::Formatter,
-    type_: Type,
-    data: &[u8],
-) -> Result<(), std::fmt::Error> {
+fn write_primitive(f: &mut fmt::Formatter, type_: Type, data: &[u8]) -> fmt::Result {
     match type_ {
         Type::None => write!(f, "()"),
         Type::Bool => write!(f, "{}", bool::decode_body(data)?),
@@ -152,8 +150,8 @@ fn write_primitive(
     }
 }
 
-impl std::fmt::Debug for RawPodOwned {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Debug for RawPodOwned {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
             "RawPodOwned {{ type: {:?}, size: {} }}",

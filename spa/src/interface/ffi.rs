@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::ffi::{c_char, c_int, c_void};
+use core::ffi::{c_char, c_int, c_void};
+use core::ptr::null_mut;
 
 /* spa_callbacks */
 #[repr(C)]
@@ -56,15 +57,15 @@ impl CHook {
     pub fn new() -> Self {
         CHook {
             link: CList {
-                next: std::ptr::null_mut(),
-                prev: std::ptr::null_mut(),
+                next: null_mut(),
+                prev: null_mut(),
             },
             cb: CCallbacks {
-                funcs: std::ptr::null_mut(),
-                data: std::ptr::null_mut(),
+                funcs: null_mut(),
+                data: null_mut(),
             },
             removed: None,
-            priv_: std::ptr::null_mut(),
+            priv_: null_mut(),
         }
     }
 }

@@ -4,7 +4,11 @@
 
 use super::plugin::Interface;
 use crate::{flags, hook::HookId};
-use std::{any::Any, io, os::fd::RawFd, pin::Pin, time::Duration};
+use core::any::Any;
+use core::pin::Pin;
+use core::time::Duration;
+use std::io;
+use std::os::fd::RawFd;
 
 #[derive(Copy, Clone, Debug)]
 pub struct Source {

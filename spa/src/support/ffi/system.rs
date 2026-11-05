@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{
-    ffi::{c_int, c_ulong, c_void, CString},
-    io,
-    os::fd::RawFd,
-};
+use core::ffi::{c_char, c_int, c_ulong, c_void};
+use core::ptr::null_mut;
+use std::ffi::CString;
+use std::io;
+use std::os::fd::RawFd;
 
 use crate::{
     flags,
@@ -316,7 +316,7 @@ impl CSystemImpl {
 
             let old_value = match old_value {
                 Some(v) => v as *mut libc::itimerspec,
-                None => std::ptr::null_mut(),
+                None => null_mut(),
             };
 
             result_or_error(((*funcs).timerfd_settime)(
@@ -447,7 +447,7 @@ impl CSystemImpl {
 
 pub(crate) unsafe fn make_native(system: &SystemImpl) -> *mut CInterface {
     let c_system: *mut CSystem =
-        unsafe { libc::calloc(1, std::mem::size_of::<CSystem>() as libc::size_t) as *mut CSystem };
+        unsafe { libc::calloc(1, core::mem::size_of::<CSystem>() as libc::size_t) as *mut CSystem };
     let c_system = unsafe { &mut *c_system };
 
     c_system.iface.version = 0;
@@ -460,7 +460,7 @@ pub(crate) unsafe fn make_native(system: &SystemImpl) -> *mut CInterface {
 
 pub(crate) unsafe fn free_native(c_system: *mut CInterface) {
     unsafe {
-        let _ = CString::from_raw((*c_system).type_ as *mut std::ffi::c_char);
+        let _ = CString::from_raw((*c_system).type_ as *mut c_char);
         libc::free(c_system as *mut c_void);
     }
 }
@@ -509,7 +509,7 @@ impl SystemImplCIface {
 
     extern "C" fn read(object: *mut c_void, fd: c_int, buf: *mut c_void, count: usize) -> isize {
         let system = Self::c_to_system_impl(object);
-        let buf = unsafe { std::slice::from_raw_parts_mut(buf as *mut u8, count) };
+        let buf = unsafe { core::slice::from_raw_parts_mut(buf as *mut u8, count) };
 
         let res = system.read(fd, buf);
 
@@ -518,7 +518,7 @@ impl SystemImplCIface {
 
     extern "C" fn write(object: *mut c_void, fd: c_int, buf: *const c_void, count: usize) -> isize {
         let system = Self::c_to_system_impl(object);
-        let buf = unsafe { std::slice::from_raw_parts(buf as *const u8, count) };
+        let buf = unsafe { core::slice::from_raw_parts(buf as *const u8, count) };
 
         let res = system.write(fd, buf);
 
@@ -614,7 +614,7 @@ impl SystemImplCIface {
 
         let res = system.pollfd_wait(
             pfd,
-            unsafe { std::slice::from_raw_parts_mut(ev, n_ev as usize) },
+            unsafe { core::slice::from_raw_parts_mut(ev, n_ev as usize) },
             timeout,
         );
 

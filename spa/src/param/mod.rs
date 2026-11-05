@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::fmt;
+
 use bitflags::bitflags;
 use pipewire_native_macros::EnumU32;
 
@@ -102,6 +104,6 @@ bitflags! {
     }
 }
 
-pub trait ParamObject: std::fmt::Debug {
+pub trait ParamObject: fmt::Debug {
     const TYPE: ObjectType;
 }

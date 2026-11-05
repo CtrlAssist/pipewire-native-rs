@@ -2,7 +2,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{any::TypeId, io, pin::Pin, sync::Arc};
+use core::any::TypeId;
+use core::fmt;
+use core::pin::Pin;
+use std::io;
+use std::sync::Arc;
 
 use crate::dict::Dict;
 
@@ -36,8 +40,8 @@ pub trait Interface {
     }
 }
 
-impl std::fmt::Debug for dyn Interface {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Debug for dyn Interface {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         f.debug_struct("Interface")
             .field("type_id", &self.type_id())
             .finish()

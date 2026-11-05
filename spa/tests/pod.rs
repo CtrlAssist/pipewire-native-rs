@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::ffi::c_void;
+use core::ffi::c_void;
+use core::mem::MaybeUninit;
 
 use pipewire_native_spa::param::props::PropInfo;
 use pipewire_native_spa::param::ParamType;
@@ -104,8 +105,7 @@ fn test_pod_builder() {
             .unwrap();
     }
     unsafe {
-        let mut frame: std::mem::MaybeUninit<spa_sys::spa_pod_frame> =
-            std::mem::MaybeUninit::uninit();
+        let mut frame: MaybeUninit<spa_sys::spa_pod_frame> = MaybeUninit::uninit();
         sbuilder
             .push_choice(&mut frame, spa_sys::SPA_CHOICE_None, 0)
             .unwrap();
@@ -113,8 +113,7 @@ fn test_pod_builder() {
         sbuilder.pop(&mut frame.assume_init());
     };
     unsafe {
-        let mut frame: std::mem::MaybeUninit<spa_sys::spa_pod_frame> =
-            std::mem::MaybeUninit::uninit();
+        let mut frame: MaybeUninit<spa_sys::spa_pod_frame> = MaybeUninit::uninit();
         sbuilder
             .push_choice(&mut frame, spa_sys::SPA_CHOICE_Range, 0)
             .unwrap();
@@ -124,8 +123,7 @@ fn test_pod_builder() {
         sbuilder.pop(&mut frame.assume_init());
     };
     unsafe {
-        let mut frame: std::mem::MaybeUninit<spa_sys::spa_pod_frame> =
-            std::mem::MaybeUninit::uninit();
+        let mut frame: MaybeUninit<spa_sys::spa_pod_frame> = MaybeUninit::uninit();
         sbuilder
             .push_choice(&mut frame, spa_sys::SPA_CHOICE_Step, 0)
             .unwrap();
@@ -136,8 +134,7 @@ fn test_pod_builder() {
         sbuilder.pop(&mut frame.assume_init());
     };
     unsafe {
-        let mut frame: std::mem::MaybeUninit<spa_sys::spa_pod_frame> =
-            std::mem::MaybeUninit::uninit();
+        let mut frame: MaybeUninit<spa_sys::spa_pod_frame> = MaybeUninit::uninit();
         sbuilder
             .push_choice(&mut frame, spa_sys::SPA_CHOICE_Enum, 0)
             .unwrap();
@@ -154,7 +151,7 @@ fn test_pod_builder() {
 
 fn test_a_pod<T: Clone + Pod>(pod: &T)
 where
-    <T as Pod>::DecodesTo: From<T> + std::cmp::PartialEq + std::fmt::Debug,
+    <T as Pod>::DecodesTo: From<T> + PartialEq + core::fmt::Debug,
 {
     let mut buf = [0u8; 1024];
 
@@ -316,8 +313,7 @@ fn test_pod_builder_struct_empty() {
     let mut sbuf = Vec::with_capacity(1024);
     let mut sbuilder = spa_pod::builder::Builder::new(&mut sbuf);
     unsafe {
-        let mut frame: std::mem::MaybeUninit<spa_sys::spa_pod_frame> =
-            std::mem::MaybeUninit::uninit();
+        let mut frame: MaybeUninit<spa_sys::spa_pod_frame> = MaybeUninit::uninit();
         sbuilder.push_struct(&mut frame).unwrap();
         sbuilder.pop(&mut frame.assume_init());
     };
@@ -345,8 +341,7 @@ fn test_pod_builder_struct() {
     let mut sbuf = Vec::with_capacity(1024);
     let mut sbuilder = spa_pod::builder::Builder::new(&mut sbuf);
     unsafe {
-        let mut frame: std::mem::MaybeUninit<spa_sys::spa_pod_frame> =
-            std::mem::MaybeUninit::uninit();
+        let mut frame: MaybeUninit<spa_sys::spa_pod_frame> = MaybeUninit::uninit();
         sbuilder.push_struct(&mut frame).unwrap();
         sbuilder.add_id(spa_utils::Id(1)).unwrap();
         sbuilder.add_long(2).unwrap();
@@ -395,8 +390,7 @@ fn test_pod_builder_object_empty() {
     let mut sbuf = Vec::with_capacity(1024);
     let mut sbuilder = spa_pod::builder::Builder::new(&mut sbuf);
     unsafe {
-        let mut frame: std::mem::MaybeUninit<spa_sys::spa_pod_frame> =
-            std::mem::MaybeUninit::uninit();
+        let mut frame: MaybeUninit<spa_sys::spa_pod_frame> = MaybeUninit::uninit();
         sbuilder
             .push_object(
                 &mut frame,
@@ -436,8 +430,7 @@ fn test_pod_builder_object() {
     let mut sbuf = Vec::with_capacity(1024);
     let mut sbuilder = spa_pod::builder::Builder::new(&mut sbuf);
     unsafe {
-        let mut frame: std::mem::MaybeUninit<spa_sys::spa_pod_frame> =
-            std::mem::MaybeUninit::uninit();
+        let mut frame: MaybeUninit<spa_sys::spa_pod_frame> = MaybeUninit::uninit();
         sbuilder
             .push_object(
                 &mut frame,

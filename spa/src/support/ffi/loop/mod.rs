@@ -2,12 +2,14 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::ffi::{c_char, c_int, c_void};
+use core::pin::Pin;
+use core::ptr::null_mut;
 use std::{
     collections::HashMap,
-    ffi::{c_int, c_void, CString},
+    ffi::CString,
     io,
     os::fd::RawFd,
-    pin::Pin,
     sync::{Arc, RwLock},
 };
 
@@ -124,11 +126,11 @@ impl CLoopImpl {
             c_source: CSource {
                 loop_: c_loop,
                 func: Self::source_trampoline,
-                data: std::ptr::null_mut(), /* see below */
+                data: null_mut(), /* see below */
                 fd: source.fd,
                 mask: source.mask,
                 rmask: source.rmask,
-                priv_: std::ptr::null_mut(),
+                priv_: null_mut(),
             },
             func,
         });
@@ -199,7 +201,7 @@ impl CLoopImpl {
         //pub invoke: fn(&mut LoopImpl, func: Pin<Box<InvokeFn>>, block: bool) -> io::Result<i32>,
         //pub type InvokeFn = dyn FnMut(LoopImpl, bool, u32, &[u8]) -> i32 + 'static;
         let mut func = unsafe { Box::from_raw(user_data as *mut Box<InvokeFn>) };
-        let data = unsafe { std::slice::from_raw_parts(data as *const u8, size) };
+        let data = unsafe { core::slice::from_raw_parts(data as *const u8, size) };
 
         (func)(async_, seq, data)
     }
@@ -242,7 +244,7 @@ static LOOP_METHODS: CLoopMethods = CLoopMethods {
 
 pub(crate) unsafe fn make_native(loop_: &LoopImpl) -> *mut CInterface {
     let c_loop: *mut CLoop =
-        unsafe { libc::calloc(1, std::mem::size_of::<CLoop>() as libc::size_t) as *mut CLoop };
+        unsafe { libc::calloc(1, core::mem::size_of::<CLoop>() as libc::size_t) as *mut CLoop };
     let c_loop = unsafe { &mut *c_loop };
 
     c_loop.iface.version = 0;
@@ -255,7 +257,7 @@ pub(crate) unsafe fn make_native(loop_: &LoopImpl) -> *mut CInterface {
 
 pub(crate) unsafe fn free_native(c_loop: *mut CInterface) {
     unsafe {
-        let _ = CString::from_raw((*c_loop).type_ as *mut std::ffi::c_char);
+        let _ = CString::from_raw((*c_loop).type_ as *mut c_char);
         libc::free(c_loop as *mut c_void);
     }
 }
@@ -332,7 +334,7 @@ impl LoopImplIface {
 
         let res = loop_impl.invoke(
             seq,
-            unsafe { std::slice::from_raw_parts(data as *const u8, size) },
+            unsafe { core::slice::from_raw_parts(data as *const u8, size) },
             block,
             Box::new(move |async_, seq, data| {
                 // Shenanigans to let the closure type be Send

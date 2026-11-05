@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::ptr::null_mut;
 use std::{io, os::fd::RawFd};
 
 use crate::{
@@ -138,7 +139,7 @@ impl System {
                 pfd,
                 libc::EPOLL_CTL_DEL,
                 fd,
-                std::ptr::null_mut::<libc::epoll_event>(),
+                null_mut::<libc::epoll_event>(),
             )
         };
         result_or_error(res)
@@ -184,7 +185,7 @@ impl System {
     ) -> io::Result<i32> {
         let old_value = match old_value {
             Some(v) => v as *mut libc::itimerspec,
-            None => std::ptr::null_mut(),
+            None => null_mut(),
         };
         let mut f = 0;
 
@@ -271,7 +272,7 @@ impl System {
 
     pub fn signalfd_create(_this: &SystemImpl, signal: u32, flags: flags::Fd) -> io::Result<i32> {
         let res = unsafe {
-            let mut mask: libc::sigset_t = std::mem::zeroed();
+            let mut mask: libc::sigset_t = core::mem::zeroed();
             let mut f = 0;
 
             if flags.contains(flags::Fd::CLOEXEC) {
@@ -290,17 +291,17 @@ impl System {
     }
 
     pub fn signalfd_read(_this: &SystemImpl, fd: RawFd) -> io::Result<u32> {
-        let mut siginfo: libc::signalfd_siginfo = unsafe { std::mem::zeroed() };
+        let mut siginfo: libc::signalfd_siginfo = unsafe { core::mem::zeroed() };
         let res = unsafe {
             libc::read(
                 fd,
                 &mut siginfo as *mut libc::signalfd_siginfo as *mut libc::c_void,
-                std::mem::size_of::<libc::signalfd_siginfo>(),
+                core::mem::size_of::<libc::signalfd_siginfo>(),
             )
         };
         if res < 0 {
             Err(io::Error::last_os_error())
-        } else if res != std::mem::size_of::<libc::signalfd_siginfo>() as isize {
+        } else if res != core::mem::size_of::<libc::signalfd_siginfo>() as isize {
             Err(io::Error::new(
                 io::ErrorKind::UnexpectedEof,
                 "read signalfd returned unexpected size",
