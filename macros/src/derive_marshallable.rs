@@ -40,7 +40,7 @@ pub fn derive_marshallable(input: TokenStream) -> TokenStream {
         variant_types.push(variant_inner_type.clone());
         discriminants.push(discriminant.clone());
 
-        discriminant = Expr::from(ExprBinary {
+        discriminant = Expr::Binary(ExprBinary {
             attrs: vec![],
             left: Box::new(discriminant),
             op: BinOp::Add(parse_quote! { + }),

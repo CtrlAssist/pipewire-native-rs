@@ -37,7 +37,7 @@ pub fn derive_enum_u32(input: TokenStream) -> TokenStream {
             d.1
         } else if let Some(v) = last_value {
             // Not specified => 1 + previous value
-            Expr::from(ExprBinary {
+            Expr::Binary(ExprBinary {
                 attrs: vec![],
                 left: Box::new(v),
                 op: BinOp::Add(parse_quote! { + }),
