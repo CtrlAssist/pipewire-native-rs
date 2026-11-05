@@ -19,23 +19,25 @@ macro_rules! define_topic {
         // We store the topic and name as a tuple of (name, topic), with the name being
         // null-terminated for easy usage while creating a spa_log_topic
         pub static $name: (
-            &str,
+            &CStr,
             ::std::sync::OnceLock<::pipewire_native_spa::interface::log::LogTopic>,
-        ) = (concat!($topic, "\0"), ::std::sync::OnceLock::new());
+        ) = ($topic, ::std::sync::OnceLock::new());
     };
 }
 
 pub(crate) mod topic {
+    use core::ffi::CStr;
+
     use pipewire_native_spa as spa;
 
-    define_topic!(CONF, "pw.conf");
-    define_topic!(CONNECTION, "pw.connection");
-    define_topic!(CONTEXT, "pw.context");
-    define_topic!(CORE, "pw.core");
-    define_topic!(MAIN_LOOP, "pw.main-loop");
-    define_topic!(PROTOCOL, "pw.protocol");
-    define_topic!(SUPPORT, "pw.support");
-    define_topic!(THREAD_LOOP, "pw.thread-loop");
+    define_topic!(CONF, c"pw.conf");
+    define_topic!(CONNECTION, c"pw.connection");
+    define_topic!(CONTEXT, c"pw.context");
+    define_topic!(CORE, c"pw.core");
+    define_topic!(MAIN_LOOP, c"pw.main-loop");
+    define_topic!(PROTOCOL, c"pw.protocol");
+    define_topic!(SUPPORT, c"pw.support");
+    define_topic!(THREAD_LOOP, c"pw.thread-loop");
 
     pub fn init(levels: &[(String, spa::interface::log::LogLevel)]) {
         for topic in [
@@ -50,8 +52,8 @@ pub(crate) mod topic {
         ] {
             // TODO: implement glob matching
             let pattern = levels.iter().find(|v| {
-                let stripped = &topic.0[0..topic.0.len() - 1];
-                v.0 == stripped
+                let stripped = topic.0.to_bytes();
+                v.0.as_bytes() == stripped
             });
             let (level, has_custom_level) = match pattern {
                 Some(&(_, level)) => (level, true),
@@ -59,7 +61,7 @@ pub(crate) mod topic {
             };
 
             let _ = topic.1.set(spa::interface::log::LogTopic {
-                topic: core::ffi::CStr::from_bytes_with_nul(topic.0.as_bytes()).unwrap(),
+                topic: topic.0,
                 level,
                 has_custom_level,
             });
@@ -87,7 +89,7 @@ macro_rules! log_topic {
             &$topic,
             &$crate::cstr!(file!()),
             line!() as i32,
-            $crate::cstr!("TODO"),
+            c"TODO",
             format_args!($($args)+),
         );
     };
