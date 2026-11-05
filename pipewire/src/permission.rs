@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::fmt;
+
 use bitflags::bitflags;
 
 use crate::Id;
@@ -43,8 +45,8 @@ pub struct Permission {
     pub permissions: PermissionBits,
 }
 
-impl std::fmt::Display for PermissionBits {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for PermissionBits {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         if self.contains(PermissionBits::READ) {
             write!(f, "r")
         } else {

@@ -2,12 +2,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::sync::atomic::{AtomicU32, Ordering};
+use core::time::Duration;
 use std::{
     collections::HashMap,
-    sync::{
-        atomic::{AtomicU32, Ordering},
-        Arc, RwLock,
-    },
+    sync::{Arc, RwLock},
 };
 
 use pipewire_native::{
@@ -50,7 +49,7 @@ fn start_pipewire() -> TestContext {
 
     let pipewire = std::process::Command::new("pipewire").spawn().unwrap();
 
-    std::thread::sleep(std::time::Duration::from_millis(500));
+    std::thread::sleep(Duration::from_millis(500));
 
     TestContext {
         runtime_dir,

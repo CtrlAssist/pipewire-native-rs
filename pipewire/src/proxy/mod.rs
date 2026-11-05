@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::any::Any;
+use core::any::Any;
 use std::sync::{Arc, Mutex, RwLock};
 
 use pipewire_native_spa as spa;

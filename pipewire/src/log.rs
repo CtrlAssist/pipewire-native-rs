@@ -8,7 +8,7 @@ use pipewire_native_spa as spa;
 #[macro_export]
 macro_rules! cstr {
     ($str:expr) => {
-        ::std::ffi::CStr::from_bytes_with_nul(concat!($str, "\0").as_bytes()).unwrap()
+        ::core::ffi::CStr::from_bytes_with_nul(concat!($str, "\0").as_bytes()).unwrap()
     };
 }
 
@@ -59,7 +59,7 @@ pub(crate) mod topic {
             };
 
             let _ = topic.1.set(spa::interface::log::LogTopic {
-                topic: std::ffi::CStr::from_bytes_with_nul(topic.0.as_bytes()).unwrap(),
+                topic: core::ffi::CStr::from_bytes_with_nul(topic.0.as_bytes()).unwrap(),
                 level,
                 has_custom_level,
             });

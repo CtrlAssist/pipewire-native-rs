@@ -8,11 +8,11 @@ use spa::flags;
 use spa::interface::r#loop::LoopUtilsSource;
 use spa::{emit_hook, hook::HookList};
 
+use core::pin::Pin;
+use core::sync::atomic::{AtomicBool, Ordering};
+use core::time::Duration;
 use std::io;
 use std::os::fd::RawFd;
-use std::pin::Pin;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
 use crate::{debug, default_topic, log, new_refcounted, properties::Properties, refcounted, trace};
@@ -114,11 +114,7 @@ impl MainLoop {
 
         self.inner.support.loop_control.enter();
 
-        let res = self
-            .inner
-            .support
-            .loop_control
-            .iterate(Some(std::time::Duration::MAX));
+        let res = self.inner.support.loop_control.iterate(Some(Duration::MAX));
 
         self.inner.support.loop_control.leave();
 
@@ -140,12 +136,7 @@ impl MainLoop {
         self.inner.support.loop_control.enter();
 
         while self.inner.running.load(Ordering::Relaxed) {
-            if let Err(res) = self
-                .inner
-                .support
-                .loop_control
-                .iterate(Some(std::time::Duration::MAX))
-            {
+            if let Err(res) = self.inner.support.loop_control.iterate(Some(Duration::MAX)) {
                 if res.kind() == io::ErrorKind::Interrupted {
                     continue;
                 }
@@ -204,7 +195,7 @@ impl MainLoop {
 
     /// Run one iteration of the loop, returning if no events occurred in `timeout` time. A value
     /// of `None` signifies an infinite timeout. Returns the number of iterations performed.
-    pub fn iterate(&self, timeout: Option<std::time::Duration>) -> io::Result<i32> {
+    pub fn iterate(&self, timeout: Option<Duration>) -> io::Result<i32> {
         trace!("iterate");
         self.inner.support.loop_control.iterate(timeout)
     }
@@ -231,7 +222,7 @@ impl MainLoop {
 
     /// Get the time corresponding to the specified timeout, which can be used with
     /// [MainLoop::wait].
-    pub fn get_time(&self, timeout: std::time::Duration) -> io::Result<libc::timespec> {
+    pub fn get_time(&self, timeout: Duration) -> io::Result<libc::timespec> {
         self.inner.support.loop_control.get_time(timeout)
     }
 

@@ -134,7 +134,7 @@ fn read_file(path: &PathBuf, properties: &mut Properties) -> io::Result<()> {
     debug!("Reading config file: {}", path.display());
 
     if let Ok(config) = std::fs::read(path) {
-        match std::str::from_utf8(&config) {
+        match core::str::from_utf8(&config) {
             Ok(config_str) => {
                 let spa_json_str = spa_json_parse(config_str)?;
                 properties.update_string(&spa_json_str).map_err(|err| {

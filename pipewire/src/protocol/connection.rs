@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::fmt;
 use std::{
     io::{self, Read, Write},
     os::{fd::RawFd, unix::net::UnixStream},
@@ -92,11 +93,7 @@ impl Connection {
         let _ = self.inner.hooks.lock().unwrap().remove(listener);
     }
 
-    pub(crate) fn push<T: Marshallable + std::fmt::Debug>(
-        &self,
-        id: Id,
-        object: T,
-    ) -> io::Result<()> {
+    pub(crate) fn push<T: Marshallable + fmt::Debug>(&self, id: Id, object: T) -> io::Result<()> {
         let seq = *self.inner.out_seq.read().unwrap();
 
         let recv_generation = self.inner.last_recv_generation.read().unwrap();

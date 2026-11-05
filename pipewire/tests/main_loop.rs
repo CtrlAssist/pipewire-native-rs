@@ -7,12 +7,12 @@ use pipewire_native::properties::Properties;
 use pipewire_native::thread_loop::ThreadLoop;
 use pipewire_native_spa::flags;
 
+use core::time::Duration;
 use serial_test::serial;
 use std::collections::HashMap;
 use std::io::{pipe, Write};
 use std::os::fd::{AsRawFd, RawFd};
 use std::sync::{LazyLock, Mutex};
-use std::time::Duration;
 
 const IO_CB: &str = "IO";
 const EVENT_CB: &str = "EVENT";
@@ -98,7 +98,7 @@ fn test_mainloop(exec: MainLoopRun) {
         MainLoopRun::Run => {
             let ml_ = ml.clone();
             std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_millis(200));
+                std::thread::sleep(Duration::from_millis(200));
                 ml_.quit();
             });
             ml.run();
@@ -120,7 +120,7 @@ fn test_mainloop(exec: MainLoopRun) {
         MainLoopRun::Thread => {
             let thread_ml = thread_ml.unwrap();
             thread_ml.run();
-            std::thread::sleep(std::time::Duration::from_millis(200));
+            std::thread::sleep(Duration::from_millis(200));
             thread_ml.quit();
         }
     }

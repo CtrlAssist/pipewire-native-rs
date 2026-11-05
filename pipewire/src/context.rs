@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use core::ffi::CStr;
+use core::pin::Pin;
 use std::{
-    ffi::CStr,
     io,
-    pin::Pin,
     sync::{Arc, LazyLock, RwLock},
 };
 
