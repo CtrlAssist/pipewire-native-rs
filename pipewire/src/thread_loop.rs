@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 
+use alloc::sync::Arc;
 use parking_lot::lock_api::RawMutex;
 use parking_lot::RwLock;
 use pipewire_native_spa::interface::r#loop::LoopControlHooks;
 use std::io;
-use std::sync::Arc;
 use std::thread;
 
 use crate::{

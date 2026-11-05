@@ -40,6 +40,8 @@
 //! `tests/lib.rs` is a good starting point. The `pw-browse` utility in `tools/browse` can also
 //! serve as a guide for writing clients.
 
+extern crate alloc;
+
 use std::sync::OnceLock;
 
 use pipewire_native_spa as spa;

@@ -2,11 +2,12 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use alloc::sync::Arc;
 use core::fmt;
 use std::{
     io::{self, Read, Write},
     os::{fd::RawFd, unix::net::UnixStream},
-    sync::{Arc, Mutex, RwLock},
+    sync::{Mutex, RwLock},
 };
 
 use pipewire_native_spa::{self as spa, pod::Pod};

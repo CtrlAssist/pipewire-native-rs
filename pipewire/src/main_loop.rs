@@ -8,12 +8,13 @@ use spa::flags;
 use spa::interface::r#loop::LoopUtilsSource;
 use spa::{emit_hook, hook::HookList};
 
+use alloc::sync::Arc;
 use core::pin::Pin;
 use core::sync::atomic::{AtomicBool, Ordering};
 use core::time::Duration;
 use std::io;
 use std::os::fd::RawFd;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 
 use crate::{debug, default_topic, log, new_refcounted, properties::Properties, refcounted, trace};
 use crate::{HookId, GLOBAL_SUPPORT};

@@ -2,8 +2,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use alloc::sync::Arc;
 use std::io;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 
 use bitflags::bitflags;
 use pipewire_native_macros as macros;
