@@ -2,10 +2,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{
-    collections::LinkedList,
-    sync::{Arc, Mutex},
-};
+use alloc::collections::LinkedList;
+use alloc::sync::Arc;
+use std::sync::Mutex;
 
 pub type HookId = u32;
 

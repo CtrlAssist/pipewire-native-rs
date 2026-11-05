@@ -2,12 +2,13 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 
+use alloc::ffi::CString;
+use alloc::sync::Arc;
 use core::ffi::{c_char, c_int, c_uint, c_void};
 use core::ptr::null;
 use core::time::Duration;
-use std::ffi::CString;
 use std::io;
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Mutex, RwLock};
 
 use crate::emit_hook;
 use crate::hook::{HookId, HookList};

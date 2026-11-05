@@ -2,8 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+extern crate alloc;
+
+use alloc::sync::Arc;
 use core::sync::atomic::{AtomicI32, Ordering};
-use std::sync::Arc;
 
 use pipewire_native_spa::interface;
 use pipewire_native_spa::interface::plugin::HandleFactory;

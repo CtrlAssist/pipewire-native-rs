@@ -2,10 +2,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{
-    rc::Rc,
-    sync::{Arc, Mutex},
-};
+extern crate alloc;
+
+use alloc::rc::Rc;
+use alloc::sync::Arc;
+use std::sync::Mutex;
 
 use pipewire_native_spa::{emit_hook, hook::HookList};
 

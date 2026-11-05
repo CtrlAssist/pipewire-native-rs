@@ -4,10 +4,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 //
 
+use alloc::ffi::CString;
 use core::ffi::{c_char, c_int, c_uint, c_ulong, c_void};
 use core::pin::Pin;
 use core::ptr::{null, null_mut};
-use std::{collections::HashMap, ffi::CString, io, os::fd::RawFd};
+use std::{collections::HashMap, io, os::fd::RawFd};
 
 use crate::interface::r#loop::*;
 use crate::{flags, interface::ffi::CSource};

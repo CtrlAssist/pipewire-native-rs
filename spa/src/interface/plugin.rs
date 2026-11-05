@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use alloc::sync::Arc;
 use core::any::TypeId;
 use core::fmt;
 use core::pin::Pin;
 use std::io;
-use std::sync::Arc;
 
 use crate::dict::Dict;
 

@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 
+use alloc::ffi::CString;
 use core::ffi::{c_char, c_int, c_uint, c_void};
-use std::ffi::CString;
 
 use crate::interface;
 use crate::interface::cpu::{CpuFlags, CpuImpl, CpuVm};

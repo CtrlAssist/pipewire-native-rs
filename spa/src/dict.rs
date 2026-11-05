@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use alloc::ffi::CString;
 use core::ffi::{c_char, CStr};
 use core::fmt;
 use core::ptr::null_mut;
-use std::ffi::CString;
 
 #[repr(C)]
 struct Item {

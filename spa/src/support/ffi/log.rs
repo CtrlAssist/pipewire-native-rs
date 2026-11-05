@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use alloc::ffi::CString;
 use core::any::Any;
 use core::ffi::{c_char, c_int, c_void, CStr};
 use core::fmt;
-use std::ffi::CString;
 
 use crate::interface::ffi::CInterface;
 use crate::interface::log::{LogImpl, LogLevel, LogTopic};

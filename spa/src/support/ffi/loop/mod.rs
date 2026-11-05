@@ -2,16 +2,12 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use alloc::ffi::CString;
+use alloc::sync::Arc;
 use core::ffi::{c_char, c_int, c_void};
 use core::pin::Pin;
 use core::ptr::null_mut;
-use std::{
-    collections::HashMap,
-    ffi::CString,
-    io,
-    os::fd::RawFd,
-    sync::{Arc, RwLock},
-};
+use std::{collections::HashMap, io, os::fd::RawFd, sync::RwLock};
 
 use crate::interface::ffi::{CLoop, CSource};
 use crate::interface::{
