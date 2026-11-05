@@ -7,6 +7,7 @@ use pipewire_native_spa as spa;
 
 use std::{
     collections::{BTreeMap, HashMap},
+    io,
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc, Mutex,
@@ -164,7 +165,7 @@ impl State {
         name: &str,
         update: Arc<AtomicBool>,
         quit: Arc<AtomicBool>,
-    ) -> std::io::Result<Arc<State>> {
+    ) -> io::Result<Arc<State>> {
         pipewire::init();
         let mut props = Properties::new();
         props.set(keys::APP_NAME, name.to_string());
@@ -194,13 +195,13 @@ impl State {
         let pw_state = state.clone();
 
         state.core.add_listener(CoreEvents::new(
-                None,
-                None,
-                some_closure!([^(state)] _id, _seq, res, _msg, {
-                    if std::io::Error::from_raw_os_error(res as i32).kind() == std::io::ErrorKind::BrokenPipe {
-                        state.ui_quit.store(true, Ordering::Relaxed);
-                    }
-                }),
+            None,
+            None,
+            some_closure!([^(state)] _id, _seq, res, _msg, {
+                if io::Error::from_raw_os_error(res as i32).kind() == io::ErrorKind::BrokenPipe {
+                    state.ui_quit.store(true, Ordering::Relaxed);
+                }
+            }),
         ));
 
         let registry = &pw_state.registry;
@@ -213,7 +214,7 @@ impl State {
                         state.new_object(state, object);
                     }
                     Err(e) => {
-                        if e.kind() != std::io::ErrorKind::Unsupported {
+                        if e.kind() != io::ErrorKind::Unsupported {
                             eprintln!("Unsupported object type {type_}");
                             state.ui_quit.store(true, Ordering::Relaxed);
                         }
