@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Sanchayan Maity
 
 use std::ffi::{c_int, c_uint, c_void, CString};
+use std::io;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
@@ -186,7 +187,7 @@ impl CLoopControlImpl {
         }
     }
 
-    fn iterate(this: &LoopControlImpl, timeout: Option<Duration>) -> std::io::Result<i32> {
+    fn iterate(this: &LoopControlImpl, timeout: Option<Duration>) -> io::Result<i32> {
         let impl_rc = Self::from_control(this);
         let control_impl = impl_rc.read().unwrap();
         let methods = control_impl.methods();
@@ -207,7 +208,7 @@ impl CLoopControlImpl {
         result_from(unsafe { ((*funcs).iterate)(methods.iface.cb.data, timeout) })
     }
 
-    fn check(this: &LoopControlImpl) -> std::io::Result<i32> {
+    fn check(this: &LoopControlImpl) -> io::Result<i32> {
         let impl_rc = Self::from_control(this);
         let control_impl = impl_rc.read().unwrap();
         let methods = control_impl.methods();
@@ -217,7 +218,7 @@ impl CLoopControlImpl {
         result_from(unsafe { ((*funcs).check)(methods.iface.cb.data) })
     }
 
-    fn lock(this: &LoopControlImpl) -> std::io::Result<i32> {
+    fn lock(this: &LoopControlImpl) -> io::Result<i32> {
         let impl_rc = Self::from_control(this);
         let control_impl = impl_rc.read().unwrap();
         let methods = control_impl.methods();
@@ -229,12 +230,12 @@ impl CLoopControlImpl {
             if (*funcs).lock as *const c_void != std::ptr::null() {
                 result_from(((*funcs).lock)(methods.iface.cb.data))
             } else {
-                Err(std::io::Error::from(std::io::ErrorKind::Unsupported))
+                Err(io::Error::from(io::ErrorKind::Unsupported))
             }
         }
     }
 
-    fn unlock(this: &LoopControlImpl) -> std::io::Result<i32> {
+    fn unlock(this: &LoopControlImpl) -> io::Result<i32> {
         let impl_rc = Self::from_control(this);
         let control_impl = impl_rc.read().unwrap();
         let methods = control_impl.methods();
@@ -246,12 +247,12 @@ impl CLoopControlImpl {
             if (*funcs).lock as *const c_void != std::ptr::null() {
                 result_from(((*funcs).unlock)(methods.iface.cb.data))
             } else {
-                Err(std::io::Error::from(std::io::ErrorKind::Unsupported))
+                Err(io::Error::from(io::ErrorKind::Unsupported))
             }
         }
     }
 
-    fn get_time(this: &LoopControlImpl, timeout: Duration) -> std::io::Result<libc::timespec> {
+    fn get_time(this: &LoopControlImpl, timeout: Duration) -> io::Result<libc::timespec> {
         let mut abstime = libc::timespec {
             tv_sec: 0,
             tv_nsec: 0,
@@ -273,11 +274,11 @@ impl CLoopControlImpl {
 
         match res {
             0 => Ok(abstime),
-            e => Err(std::io::Error::from_raw_os_error(-e)),
+            e => Err(io::Error::from_raw_os_error(-e)),
         }
     }
 
-    fn wait(this: &LoopControlImpl, abstime: &libc::timespec) -> std::io::Result<i32> {
+    fn wait(this: &LoopControlImpl, abstime: &libc::timespec) -> io::Result<i32> {
         let impl_rc = Self::from_control(this);
         let control_impl = impl_rc.read().unwrap();
         let methods = control_impl.methods();
@@ -289,7 +290,7 @@ impl CLoopControlImpl {
         })
     }
 
-    fn signal(this: &LoopControlImpl, wait_for_accept: bool) -> std::io::Result<i32> {
+    fn signal(this: &LoopControlImpl, wait_for_accept: bool) -> io::Result<i32> {
         let impl_rc = Self::from_control(this);
         let control_impl = impl_rc.read().unwrap();
         let methods = control_impl.methods();
@@ -299,7 +300,7 @@ impl CLoopControlImpl {
         result_from(unsafe { ((*funcs).signal)(methods.iface.cb.data, wait_for_accept) })
     }
 
-    fn accept(this: &LoopControlImpl) -> std::io::Result<i32> {
+    fn accept(this: &LoopControlImpl) -> io::Result<i32> {
         let impl_rc = Self::from_control(this);
         let control_impl = impl_rc.read().unwrap();
         let methods = control_impl.methods();

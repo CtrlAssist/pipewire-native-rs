@@ -5,6 +5,7 @@
 use std::{
     collections::HashMap,
     ffi::{c_int, c_void, CString},
+    io,
     os::fd::RawFd,
     pin::Pin,
     sync::{Arc, RwLock},
@@ -111,11 +112,7 @@ impl CLoopImpl {
         (source_impl.func)(&source);
     }
 
-    fn add_source(
-        loop_: &mut LoopImpl,
-        source: &Source,
-        func: Box<SourceFn>,
-    ) -> std::io::Result<i32> {
+    fn add_source(loop_: &mut LoopImpl, source: &Source, func: Box<SourceFn>) -> io::Result<i32> {
         let (c_loopimpl, c_loop) = Self::from_loop(loop_);
         let funcs = unsafe {
             (c_loop.iface.cb.funcs as *const CLoopMethods)
@@ -147,7 +144,7 @@ impl CLoopImpl {
         result_from((funcs.add_source)(c_loop.iface.cb.data, c_source))
     }
 
-    fn update_source(loop_: &mut LoopImpl, source: &Source) -> std::io::Result<i32> {
+    fn update_source(loop_: &mut LoopImpl, source: &Source) -> io::Result<i32> {
         let (c_loopimpl, c_loop) = Self::from_loop(loop_);
         let funcs = unsafe {
             (c_loop.iface.cb.funcs as *const CLoopMethods)
@@ -159,7 +156,7 @@ impl CLoopImpl {
         let source_impl = loopimpl
             .sources
             .get_mut(&source.fd)
-            .ok_or(std::io::Error::from(std::io::ErrorKind::NotFound))?;
+            .ok_or(io::Error::from(io::ErrorKind::NotFound))?;
 
         source_impl.c_source.mask = source.mask;
 
@@ -169,7 +166,7 @@ impl CLoopImpl {
         ))
     }
 
-    fn remove_source(loop_: &mut LoopImpl, fd: RawFd) -> std::io::Result<i32> {
+    fn remove_source(loop_: &mut LoopImpl, fd: RawFd) -> io::Result<i32> {
         let (c_loopimpl, c_loop) = Self::from_loop(loop_);
         let funcs = unsafe {
             (c_loop.iface.cb.funcs as *const CLoopMethods)
@@ -182,7 +179,7 @@ impl CLoopImpl {
             .unwrap()
             .sources
             .remove(&fd)
-            .ok_or(std::io::Error::from(std::io::ErrorKind::NotFound))?;
+            .ok_or(io::Error::from(io::ErrorKind::NotFound))?;
 
         result_from((funcs.remove_source)(
             c_loop.iface.cb.data,
@@ -199,7 +196,7 @@ impl CLoopImpl {
         size: libc::size_t,
         user_data: *mut c_void,
     ) -> i32 {
-        //pub invoke: fn(&mut LoopImpl, func: Pin<Box<InvokeFn>>, block: bool) -> std::io::Result<i32>,
+        //pub invoke: fn(&mut LoopImpl, func: Pin<Box<InvokeFn>>, block: bool) -> io::Result<i32>,
         //pub type InvokeFn = dyn FnMut(LoopImpl, bool, u32, &[u8]) -> i32 + 'static;
         let mut func = unsafe { Box::from_raw(user_data as *mut Box<InvokeFn>) };
         let data = unsafe { std::slice::from_raw_parts(data as *const u8, size) };
@@ -213,7 +210,7 @@ impl CLoopImpl {
         data: &[u8],
         block: bool,
         func: Box<InvokeFn>,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let (_, c_loop) = Self::from_loop(loop_);
         let funcs = unsafe {
             (c_loop.iface.cb.funcs as *const CLoopMethods)

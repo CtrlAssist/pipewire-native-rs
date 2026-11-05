@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{any::Any, pin::Pin};
+use std::{any::Any, io, pin::Pin};
 
 use crate::dict::Dict;
 
@@ -25,14 +25,12 @@ pub struct ThreadUtilsImpl {
         props: Option<&Dict>,
         start: Box<dyn FnOnce() -> ThreadReturn + Send + 'static>,
     ) -> Option<Thread>,
-    pub join: fn(this: &ThreadUtilsImpl, thread: Thread) -> std::io::Result<ThreadReturn>,
+    pub join: fn(this: &ThreadUtilsImpl, thread: Thread) -> io::Result<ThreadReturn>,
 
-    pub get_rt_range:
-        fn(this: &ThreadUtilsImpl, props: Option<&Dict>) -> std::io::Result<(i32, i32)>,
+    pub get_rt_range: fn(this: &ThreadUtilsImpl, props: Option<&Dict>) -> io::Result<(i32, i32)>,
 
-    pub acquire_rt:
-        fn(this: &ThreadUtilsImpl, thread: &Thread, priority: i32) -> std::io::Result<()>,
-    pub drop_rt: fn(this: &ThreadUtilsImpl, thread: &Thread) -> std::io::Result<()>,
+    pub acquire_rt: fn(this: &ThreadUtilsImpl, thread: &Thread, priority: i32) -> io::Result<()>,
+    pub drop_rt: fn(this: &ThreadUtilsImpl, thread: &Thread) -> io::Result<()>,
 }
 
 impl ThreadUtilsImpl {
@@ -43,19 +41,19 @@ impl ThreadUtilsImpl {
         (self.create)(self, props, Box::new(start))
     }
 
-    pub fn join(&self, thread: Thread) -> std::io::Result<ThreadReturn> {
+    pub fn join(&self, thread: Thread) -> io::Result<ThreadReturn> {
         (self.join)(self, thread)
     }
 
-    pub fn get_rt_range(&self, props: Option<&Dict>) -> std::io::Result<(i32, i32)> {
+    pub fn get_rt_range(&self, props: Option<&Dict>) -> io::Result<(i32, i32)> {
         (self.get_rt_range)(self, props)
     }
 
-    pub fn acquire_rt(&self, thread: &Thread, priority: i32) -> std::io::Result<()> {
+    pub fn acquire_rt(&self, thread: &Thread, priority: i32) -> io::Result<()> {
         (self.acquire_rt)(self, thread, priority)
     }
 
-    pub fn drop_rt(&self, thread: &Thread) -> std::io::Result<()> {
+    pub fn drop_rt(&self, thread: &Thread) -> io::Result<()> {
         (self.drop_rt)(self, thread)
     }
 }

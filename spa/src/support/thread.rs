@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
 use std::any::Any;
+use std::io;
 
 use crate::{
     dict::Dict,
@@ -46,7 +47,7 @@ impl ThreadUtils {
         })
     }
 
-    fn join(_this: &ThreadUtilsImpl, thread: Thread) -> std::io::Result<ThreadReturn> {
+    fn join(_this: &ThreadUtilsImpl, thread: Thread) -> io::Result<ThreadReturn> {
         let handle = thread
             .inner
             .downcast::<std::thread::JoinHandle<Box<dyn Any + Send + 'static>>>()
@@ -54,21 +55,17 @@ impl ThreadUtils {
 
         handle
             .join()
-            .map_err(|e| std::io::Error::other(format!("Error while joining thread {e:?}")))
+            .map_err(|e| io::Error::other(format!("Error while joining thread {e:?}")))
     }
 
-    fn get_rt_range(_this: &ThreadUtilsImpl, _props: Option<&Dict>) -> std::io::Result<(i32, i32)> {
-        Err(std::io::Error::from(std::io::ErrorKind::NotFound))
+    fn get_rt_range(_this: &ThreadUtilsImpl, _props: Option<&Dict>) -> io::Result<(i32, i32)> {
+        Err(io::Error::from(io::ErrorKind::NotFound))
     }
 
-    fn acquire_rt(
-        _this: &ThreadUtilsImpl,
-        _thread: &Thread,
-        _priority: i32,
-    ) -> std::io::Result<()> {
-        Err(std::io::Error::from(std::io::ErrorKind::NotFound))
+    fn acquire_rt(_this: &ThreadUtilsImpl, _thread: &Thread, _priority: i32) -> io::Result<()> {
+        Err(io::Error::from(io::ErrorKind::NotFound))
     }
-    fn drop_rt(_this: &ThreadUtilsImpl, _thread: &Thread) -> std::io::Result<()> {
-        Err(std::io::Error::from(std::io::ErrorKind::NotFound))
+    fn drop_rt(_this: &ThreadUtilsImpl, _thread: &Thread) -> io::Result<()> {
+        Err(io::Error::from(io::ErrorKind::NotFound))
     }
 }

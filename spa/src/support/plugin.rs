@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
+
 use crate::{
     dict::Dict,
     interface::{
@@ -45,7 +47,7 @@ impl HandleFactory for Plugin {
         &self,
         _: Option<Dict>,
         _: &interface::Support,
-    ) -> std::io::Result<Box<dyn Handle + Send + Sync>> {
+    ) -> io::Result<Box<dyn Handle + Send + Sync>> {
         Ok(Box::new(PluginHandle {}))
     }
 

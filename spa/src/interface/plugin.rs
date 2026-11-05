@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{any::TypeId, pin::Pin, sync::Arc};
+use std::{any::TypeId, io, pin::Pin, sync::Arc};
 
 use crate::dict::Dict;
 
@@ -92,7 +92,7 @@ pub trait HandleFactory {
         &self,
         info: Option<Dict>,
         support: &super::Support,
-    ) -> std::io::Result<Box<dyn Handle + Send + Sync>>;
+    ) -> io::Result<Box<dyn Handle + Send + Sync>>;
     fn enum_interface_info(&self) -> Vec<InterfaceInfo>;
 }
 

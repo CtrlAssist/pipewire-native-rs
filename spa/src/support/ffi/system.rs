@@ -4,6 +4,7 @@
 
 use std::{
     ffi::{c_int, c_ulong, c_void, CString},
+    io,
     os::fd::RawFd,
 };
 
@@ -135,7 +136,7 @@ impl CSystemImpl {
         }
     }
 
-    fn read(this: &SystemImpl, fd: RawFd, buf: &mut [u8]) -> std::io::Result<isize> {
+    fn read(this: &SystemImpl, fd: RawFd, buf: &mut [u8]) -> io::Result<isize> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -149,7 +150,7 @@ impl CSystemImpl {
         }
     }
 
-    fn write(this: &SystemImpl, fd: RawFd, buf: &[u8]) -> std::io::Result<isize> {
+    fn write(this: &SystemImpl, fd: RawFd, buf: &[u8]) -> io::Result<isize> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -163,7 +164,7 @@ impl CSystemImpl {
         }
     }
 
-    fn close(this: &SystemImpl, fd: RawFd) -> std::io::Result<i32> {
+    fn close(this: &SystemImpl, fd: RawFd) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -176,7 +177,7 @@ impl CSystemImpl {
         this: &SystemImpl,
         clockid: libc::clockid_t,
         value: &mut libc::timespec,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -193,7 +194,7 @@ impl CSystemImpl {
         this: &SystemImpl,
         clockid: libc::clockid_t,
         res: &mut libc::timespec,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -202,7 +203,7 @@ impl CSystemImpl {
         }
     }
 
-    fn pollfd_create(this: &SystemImpl, flags: flags::Fd) -> std::io::Result<i32> {
+    fn pollfd_create(this: &SystemImpl, flags: flags::Fd) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -220,7 +221,7 @@ impl CSystemImpl {
         fd: RawFd,
         events: flags::Io,
         data: u64,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -241,7 +242,7 @@ impl CSystemImpl {
         fd: RawFd,
         events: flags::Io,
         data: u64,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -256,7 +257,7 @@ impl CSystemImpl {
         }
     }
 
-    fn pollfd_del(this: &SystemImpl, pfd: RawFd, fd: RawFd) -> std::io::Result<i32> {
+    fn pollfd_del(this: &SystemImpl, pfd: RawFd, fd: RawFd) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -270,7 +271,7 @@ impl CSystemImpl {
         pfd: RawFd,
         events: &mut [PollEvent],
         timeout: i32,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -289,7 +290,7 @@ impl CSystemImpl {
         this: &SystemImpl,
         clockid: libc::clockid_t,
         flags: flags::Fd,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -308,7 +309,7 @@ impl CSystemImpl {
         flags: flags::Fd,
         new_value: &libc::itimerspec,
         old_value: Option<&mut libc::itimerspec>,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -332,7 +333,7 @@ impl CSystemImpl {
         this: &SystemImpl,
         fd: RawFd,
         curr_value: &mut libc::itimerspec,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -345,7 +346,7 @@ impl CSystemImpl {
         }
     }
 
-    fn timerfd_read(this: &SystemImpl, fd: RawFd) -> std::io::Result<u64> {
+    fn timerfd_read(this: &SystemImpl, fd: RawFd) -> io::Result<u64> {
         let mut expirations: u64 = 0;
         let res = unsafe {
             let system = Self::from_system(this);
@@ -355,13 +356,13 @@ impl CSystemImpl {
         };
 
         if res < 0 {
-            Err(std::io::Error::last_os_error())
+            Err(io::Error::last_os_error())
         } else {
             Ok(expirations)
         }
     }
 
-    fn eventfd_create(this: &SystemImpl, flags: flags::Fd) -> std::io::Result<i32> {
+    fn eventfd_create(this: &SystemImpl, flags: flags::Fd) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -373,7 +374,7 @@ impl CSystemImpl {
         }
     }
 
-    fn eventfd_read(this: &SystemImpl, fd: RawFd) -> std::io::Result<u64> {
+    fn eventfd_read(this: &SystemImpl, fd: RawFd) -> io::Result<u64> {
         let mut buf = 0u64;
         let res = unsafe {
             let system = Self::from_system(this);
@@ -383,13 +384,13 @@ impl CSystemImpl {
         };
 
         if res < 0 {
-            Err(std::io::Error::last_os_error())
+            Err(io::Error::last_os_error())
         } else {
             Ok(buf)
         }
     }
 
-    fn eventfd_write(this: &SystemImpl, fd: RawFd, value: u64) -> std::io::Result<i32> {
+    fn eventfd_write(this: &SystemImpl, fd: RawFd, value: u64) -> io::Result<i32> {
         let res = unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -398,13 +399,13 @@ impl CSystemImpl {
         };
 
         if res < 0 {
-            Err(std::io::Error::last_os_error())
+            Err(io::Error::last_os_error())
         } else {
             Ok(0)
         }
     }
 
-    fn signalfd_create(this: &SystemImpl, signal: u32, flags: flags::Fd) -> std::io::Result<i32> {
+    fn signalfd_create(this: &SystemImpl, signal: u32, flags: flags::Fd) -> io::Result<i32> {
         unsafe {
             let system = Self::from_system(this);
             let funcs = system.iface.cb.funcs as *const CSystemMethods;
@@ -417,7 +418,7 @@ impl CSystemImpl {
         }
     }
 
-    fn signalfd_read(this: &SystemImpl, fd: RawFd) -> std::io::Result<u32> {
+    fn signalfd_read(this: &SystemImpl, fd: RawFd) -> io::Result<u32> {
         let mut signal = 0u32;
 
         let res = unsafe {
@@ -432,10 +433,10 @@ impl CSystemImpl {
         };
 
         if res < 0 {
-            Err(std::io::Error::last_os_error())
+            Err(io::Error::last_os_error())
         } else if res != 8 {
-            Err(std::io::Error::new(
-                std::io::ErrorKind::UnexpectedEof,
+            Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
                 "read signalfd returned unexpected size",
             ))
         } else {
@@ -560,7 +561,7 @@ impl SystemImplCIface {
         let system = Self::c_to_system_impl(object);
 
         let res = flags::Fd::from_bits(flags as u32)
-            .ok_or(std::io::Error::from(std::io::ErrorKind::InvalidData))
+            .ok_or(io::Error::from(io::ErrorKind::InvalidData))
             .and_then(|f| system.pollfd_create(f));
 
         res.unwrap_or(-1)
@@ -624,7 +625,7 @@ impl SystemImplCIface {
         let system = Self::c_to_system_impl(object);
 
         let res = flags::Fd::from_bits(flags as u32)
-            .ok_or(std::io::Error::from(std::io::ErrorKind::InvalidData))
+            .ok_or(io::Error::from(io::ErrorKind::InvalidData))
             .and_then(|f| system.timerfd_create(clockid, f));
 
         res.unwrap_or(-1)
@@ -646,7 +647,7 @@ impl SystemImplCIface {
         };
 
         let res = flags::Fd::from_bits(flags as u32)
-            .ok_or(std::io::Error::from(std::io::ErrorKind::InvalidData))
+            .ok_or(io::Error::from(io::ErrorKind::InvalidData))
             .and_then(|f| system.timerfd_settime(fd, f, unsafe { &*new_value }, old_value));
 
         res.unwrap_or(-1)
@@ -682,7 +683,7 @@ impl SystemImplCIface {
         let system = Self::c_to_system_impl(object);
 
         let res = flags::Fd::from_bits(flags as u32)
-            .ok_or(std::io::Error::from(std::io::ErrorKind::InvalidData))
+            .ok_or(io::Error::from(io::ErrorKind::InvalidData))
             .and_then(|f| system.eventfd_create(f));
 
         res.unwrap_or(-1)
@@ -714,7 +715,7 @@ impl SystemImplCIface {
         let system = Self::c_to_system_impl(object);
 
         let res = flags::Fd::from_bits(flags as u32)
-            .ok_or(std::io::Error::from(std::io::ErrorKind::InvalidData))
+            .ok_or(io::Error::from(io::ErrorKind::InvalidData))
             .and_then(|f| system.signalfd_create(signal as u32, f));
 
         res.unwrap_or(-1)

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
-use std::{io::Error, os::fd::RawFd};
+use std::{io, os::fd::RawFd};
 
 use crate::{
     flags,
@@ -44,22 +44,22 @@ pub fn new() -> SystemImpl {
 }
 
 impl System {
-    fn read(_this: &SystemImpl, fd: RawFd, buf: &mut [u8]) -> std::io::Result<isize> {
+    fn read(_this: &SystemImpl, fd: RawFd, buf: &mut [u8]) -> io::Result<isize> {
         let res = unsafe { libc::read(fd, buf.as_ptr() as *mut libc::c_void, buf.len()) };
         result_or_error(res)
     }
 
-    fn write(_this: &SystemImpl, fd: RawFd, buf: &[u8]) -> std::io::Result<isize> {
+    fn write(_this: &SystemImpl, fd: RawFd, buf: &[u8]) -> io::Result<isize> {
         let res = unsafe { libc::write(fd, buf.as_ptr() as *const libc::c_void, buf.len()) };
         result_or_error(res)
     }
 
-    fn close(_this: &SystemImpl, fd: RawFd) -> std::io::Result<i32> {
+    fn close(_this: &SystemImpl, fd: RawFd) -> io::Result<i32> {
         let res = unsafe { libc::close(fd) };
         result_or_error(res)
     }
 
-    fn pollfd_create(_this: &SystemImpl, flags: flags::Fd) -> std::io::Result<i32> {
+    fn pollfd_create(_this: &SystemImpl, flags: flags::Fd) -> io::Result<i32> {
         let mut f = 0;
 
         if flags.contains(flags::Fd::CLOEXEC) {
@@ -74,7 +74,7 @@ impl System {
         _this: &SystemImpl,
         clockid: libc::clockid_t,
         res: &mut libc::timespec,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let res = unsafe { libc::clock_gettime(clockid, res) };
         result_or_error(res)
     }
@@ -83,7 +83,7 @@ impl System {
         _this: &SystemImpl,
         clockid: libc::clockid_t,
         res: &mut libc::timespec,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let res = unsafe { libc::clock_getres(clockid, res) };
         result_or_error(res)
     }
@@ -94,7 +94,7 @@ impl System {
         fd: RawFd,
         events: flags::Io,
         data: u64,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let mut event = libc::epoll_event {
             events: events.bits(),
             u64: data,
@@ -116,7 +116,7 @@ impl System {
         fd: RawFd,
         events: flags::Io,
         data: u64,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let mut event = libc::epoll_event {
             events: events.bits(),
             u64: data,
@@ -132,7 +132,7 @@ impl System {
         result_or_error(res)
     }
 
-    fn pollfd_del(_this: &SystemImpl, pfd: RawFd, fd: RawFd) -> std::io::Result<i32> {
+    fn pollfd_del(_this: &SystemImpl, pfd: RawFd, fd: RawFd) -> io::Result<i32> {
         let res = unsafe {
             libc::epoll_ctl(
                 pfd,
@@ -149,7 +149,7 @@ impl System {
         pfd: RawFd,
         events: &mut [PollEvent],
         timeout: i32,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let res = unsafe {
             libc::epoll_wait(
                 pfd,
@@ -161,7 +161,7 @@ impl System {
         result_or_error(res)
     }
 
-    fn timerfd_create(_this: &SystemImpl, clockid: i32, flags: flags::Fd) -> std::io::Result<i32> {
+    fn timerfd_create(_this: &SystemImpl, clockid: i32, flags: flags::Fd) -> io::Result<i32> {
         let mut f = 0;
 
         if flags.contains(flags::Fd::CLOEXEC) {
@@ -181,7 +181,7 @@ impl System {
         flags: flags::Fd,
         new_value: &libc::itimerspec,
         old_value: Option<&mut libc::itimerspec>,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let old_value = match old_value {
             Some(v) => v as *mut libc::itimerspec,
             None => std::ptr::null_mut(),
@@ -203,19 +203,19 @@ impl System {
         _this: &SystemImpl,
         fd: RawFd,
         curr_value: &mut libc::itimerspec,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let res = unsafe { libc::timerfd_gettime(fd, curr_value) };
         result_or_error(res)
     }
 
-    pub fn timerfd_read(_this: &SystemImpl, fd: RawFd) -> std::io::Result<u64> {
+    pub fn timerfd_read(_this: &SystemImpl, fd: RawFd) -> io::Result<u64> {
         let mut buf = 0u64;
         let res = unsafe { libc::read(fd, &mut buf as *mut u64 as *mut libc::c_void, 8) };
         if res < 0 {
-            Err(Error::last_os_error())
+            Err(io::Error::last_os_error())
         } else if res != 8 {
-            Err(Error::new(
-                std::io::ErrorKind::UnexpectedEof,
+            Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
                 "read timerfd returned unexpected size",
             ))
         } else {
@@ -223,7 +223,7 @@ impl System {
         }
     }
 
-    pub fn eventfd_create(_this: &SystemImpl, flags: flags::Fd) -> std::io::Result<i32> {
+    pub fn eventfd_create(_this: &SystemImpl, flags: flags::Fd) -> io::Result<i32> {
         let mut f = 0;
 
         if flags.contains(flags::Fd::CLOEXEC) {
@@ -240,14 +240,14 @@ impl System {
         result_or_error(res)
     }
 
-    pub fn eventfd_read(_this: &SystemImpl, fd: RawFd) -> std::io::Result<u64> {
+    pub fn eventfd_read(_this: &SystemImpl, fd: RawFd) -> io::Result<u64> {
         let mut buf = 0u64;
         let res = unsafe { libc::read(fd, &mut buf as *mut u64 as *mut libc::c_void, 8) };
         if res < 0 {
-            Err(Error::last_os_error())
+            Err(io::Error::last_os_error())
         } else if res != 8 {
-            Err(Error::new(
-                std::io::ErrorKind::UnexpectedEof,
+            Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
                 "read eventfd returned unexpected size",
             ))
         } else {
@@ -255,13 +255,13 @@ impl System {
         }
     }
 
-    pub fn eventfd_write(_this: &SystemImpl, fd: RawFd, value: u64) -> std::io::Result<i32> {
+    pub fn eventfd_write(_this: &SystemImpl, fd: RawFd, value: u64) -> io::Result<i32> {
         let res = unsafe { libc::write(fd, &value as *const u64 as *const libc::c_void, 8) };
         if res < 0 {
-            Err(Error::last_os_error())
+            Err(io::Error::last_os_error())
         } else if res != 8 {
-            Err(Error::new(
-                std::io::ErrorKind::UnexpectedEof,
+            Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
                 "write eventfd returned unexpected size",
             ))
         } else {
@@ -269,11 +269,7 @@ impl System {
         }
     }
 
-    pub fn signalfd_create(
-        _this: &SystemImpl,
-        signal: u32,
-        flags: flags::Fd,
-    ) -> std::io::Result<i32> {
+    pub fn signalfd_create(_this: &SystemImpl, signal: u32, flags: flags::Fd) -> io::Result<i32> {
         let res = unsafe {
             let mut mask: libc::sigset_t = std::mem::zeroed();
             let mut f = 0;
@@ -293,7 +289,7 @@ impl System {
         result_or_error(res)
     }
 
-    pub fn signalfd_read(_this: &SystemImpl, fd: RawFd) -> std::io::Result<u32> {
+    pub fn signalfd_read(_this: &SystemImpl, fd: RawFd) -> io::Result<u32> {
         let mut siginfo: libc::signalfd_siginfo = unsafe { std::mem::zeroed() };
         let res = unsafe {
             libc::read(
@@ -303,10 +299,10 @@ impl System {
             )
         };
         if res < 0 {
-            Err(Error::last_os_error())
+            Err(io::Error::last_os_error())
         } else if res != std::mem::size_of::<libc::signalfd_siginfo>() as isize {
-            Err(Error::new(
-                std::io::ErrorKind::UnexpectedEof,
+            Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
                 "read signalfd returned unexpected size",
             ))
         } else {

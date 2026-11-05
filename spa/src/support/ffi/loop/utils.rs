@@ -6,6 +6,7 @@
 use std::{
     collections::HashMap,
     ffi::{c_int, c_uint, c_ulong, c_void, CString},
+    io,
     os::fd::RawFd,
     pin::Pin,
 };
@@ -155,7 +156,7 @@ impl CLoopUtilsImpl {
         this: &LoopUtilsImpl,
         source: &mut Pin<Box<LoopUtilsSource>>,
         mask: flags::Io,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         source.mask = mask;
 
         let loop_utils = Self::from_loop_utils(this);
@@ -212,7 +213,7 @@ impl CLoopUtilsImpl {
         this: &LoopUtilsImpl,
         source: &mut Pin<Box<LoopUtilsSource>>,
         enabled: bool,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let loop_utils = Self::from_loop_utils(this);
         let funcs = loop_utils.iface.cb.funcs as *const CLoopUtilsMethods;
         let source = *source.inner.downcast_ref::<*mut CSource>().unwrap();
@@ -264,7 +265,7 @@ impl CLoopUtilsImpl {
     fn signal_event(
         this: &LoopUtilsImpl,
         source: &mut Pin<Box<LoopUtilsSource>>,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let loop_utils = Self::from_loop_utils(this);
         let funcs = loop_utils.iface.cb.funcs as *const CLoopUtilsMethods;
         let source = *source.inner.downcast_ref::<*mut CSource>().unwrap();
@@ -319,7 +320,7 @@ impl CLoopUtilsImpl {
         value: &libc::timespec,
         interval: Option<&libc::timespec>,
         absolute: bool,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         let loop_utils = Self::from_loop_utils(this);
         let funcs = loop_utils.iface.cb.funcs as *const CLoopUtilsMethods;
         let source = *source.inner.downcast_ref::<*mut CSource>().unwrap();

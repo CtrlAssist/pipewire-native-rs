@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
 use std::ffi::{c_char, c_int, c_void, CStr};
+use std::io;
 use std::path::PathBuf;
 
 use libloading::os::unix::{Library, Symbol, RTLD_NOW};
@@ -112,7 +113,7 @@ impl HandleFactory for CHandleFactoryImpl {
         &self,
         info: Option<Dict>,
         support: &Support,
-    ) -> std::io::Result<Box<dyn Handle + Send + Sync>> {
+    ) -> io::Result<Box<dyn Handle + Send + Sync>> {
         unsafe {
             let info_ptr = match &info {
                 Some(i) => i.as_raw(),
@@ -134,7 +135,7 @@ impl HandleFactory for CHandleFactoryImpl {
 
             match ret {
                 0 => Ok(Box::new(CHandleImpl { handle })),
-                err => Err(std::io::Error::from_raw_os_error(err)),
+                err => Err(io::Error::from_raw_os_error(err)),
             }
         }
     }

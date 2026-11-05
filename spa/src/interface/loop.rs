@@ -4,7 +4,7 @@
 
 use super::plugin::Interface;
 use crate::{flags, hook::HookId};
-use std::{any::Any, os::fd::RawFd, pin::Pin, time::Duration};
+use std::{any::Any, io, os::fd::RawFd, pin::Pin, time::Duration};
 
 #[derive(Copy, Clone, Debug)]
 pub struct Source {
@@ -19,9 +19,9 @@ pub type InvokeFn = dyn FnMut(bool, u32, &[u8]) -> i32 + Send + 'static;
 pub struct LoopImpl {
     pub inner: Pin<Box<dyn Any>>,
 
-    pub add_source: fn(&mut LoopImpl, source: &Source, func: Box<SourceFn>) -> std::io::Result<i32>,
-    pub update_source: fn(&mut LoopImpl, source: &Source) -> std::io::Result<i32>,
-    pub remove_source: fn(&mut LoopImpl, fd: RawFd) -> std::io::Result<i32>,
+    pub add_source: fn(&mut LoopImpl, source: &Source, func: Box<SourceFn>) -> io::Result<i32>,
+    pub update_source: fn(&mut LoopImpl, source: &Source) -> io::Result<i32>,
+    pub remove_source: fn(&mut LoopImpl, fd: RawFd) -> io::Result<i32>,
     #[allow(clippy::type_complexity)]
     pub invoke: fn(
         this: &LoopImpl,
@@ -29,22 +29,22 @@ pub struct LoopImpl {
         data: &[u8],
         block: bool,
         func: Box<InvokeFn>,
-    ) -> std::io::Result<i32>,
+    ) -> io::Result<i32>,
 }
 
 unsafe impl Send for LoopImpl {}
 unsafe impl Sync for LoopImpl {}
 
 impl LoopImpl {
-    pub fn add_source(&mut self, source: &Source, func: Box<SourceFn>) -> std::io::Result<i32> {
+    pub fn add_source(&mut self, source: &Source, func: Box<SourceFn>) -> io::Result<i32> {
         (self.add_source)(self, source, func)
     }
 
-    pub fn update_source(&mut self, source: &Source) -> std::io::Result<i32> {
+    pub fn update_source(&mut self, source: &Source) -> io::Result<i32> {
         (self.update_source)(self, source)
     }
 
-    pub fn remove_source(&mut self, fd: RawFd) -> std::io::Result<i32> {
+    pub fn remove_source(&mut self, fd: RawFd) -> io::Result<i32> {
         (self.remove_source)(self, fd)
     }
 
@@ -54,7 +54,7 @@ impl LoopImpl {
         data: &[u8],
         block: bool,
         func: Box<InvokeFn>,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         (self.invoke)(self, seq, data, block, func)
     }
 }
@@ -82,14 +82,14 @@ pub struct LoopControlImpl {
     pub remove_hook: fn(&LoopControlImpl, hook: HookId),
     pub enter: fn(&LoopControlImpl),
     pub leave: fn(&LoopControlImpl),
-    pub iterate: fn(&LoopControlImpl, timeout: Option<Duration>) -> std::io::Result<i32>,
-    pub check: fn(&LoopControlImpl) -> std::io::Result<i32>,
-    pub lock: fn(&LoopControlImpl) -> std::io::Result<i32>,
-    pub unlock: fn(&LoopControlImpl) -> std::io::Result<i32>,
-    pub get_time: fn(&LoopControlImpl, timeout: Duration) -> std::io::Result<libc::timespec>,
-    pub wait: fn(&LoopControlImpl, abstime: &libc::timespec) -> std::io::Result<i32>,
-    pub signal: fn(&LoopControlImpl, wait_for_accept: bool) -> std::io::Result<i32>,
-    pub accept: fn(&LoopControlImpl) -> std::io::Result<i32>,
+    pub iterate: fn(&LoopControlImpl, timeout: Option<Duration>) -> io::Result<i32>,
+    pub check: fn(&LoopControlImpl) -> io::Result<i32>,
+    pub lock: fn(&LoopControlImpl) -> io::Result<i32>,
+    pub unlock: fn(&LoopControlImpl) -> io::Result<i32>,
+    pub get_time: fn(&LoopControlImpl, timeout: Duration) -> io::Result<libc::timespec>,
+    pub wait: fn(&LoopControlImpl, abstime: &libc::timespec) -> io::Result<i32>,
+    pub signal: fn(&LoopControlImpl, wait_for_accept: bool) -> io::Result<i32>,
+    pub accept: fn(&LoopControlImpl) -> io::Result<i32>,
 }
 
 unsafe impl Send for LoopControlImpl {}
@@ -116,35 +116,35 @@ impl LoopControlImpl {
         (self.leave)(self)
     }
 
-    pub fn iterate(&self, timeout: Option<Duration>) -> std::io::Result<i32> {
+    pub fn iterate(&self, timeout: Option<Duration>) -> io::Result<i32> {
         (self.iterate)(self, timeout)
     }
 
-    pub fn check(&self) -> std::io::Result<i32> {
+    pub fn check(&self) -> io::Result<i32> {
         (self.check)(self)
     }
 
-    pub fn lock(&self) -> std::io::Result<i32> {
+    pub fn lock(&self) -> io::Result<i32> {
         (self.lock)(self)
     }
 
-    pub fn unlock(&self) -> std::io::Result<i32> {
+    pub fn unlock(&self) -> io::Result<i32> {
         (self.unlock)(self)
     }
 
-    pub fn get_time(&self, timeout: Duration) -> std::io::Result<libc::timespec> {
+    pub fn get_time(&self, timeout: Duration) -> io::Result<libc::timespec> {
         (self.get_time)(self, timeout)
     }
 
-    pub fn wait(&self, abstime: &libc::timespec) -> std::io::Result<i32> {
+    pub fn wait(&self, abstime: &libc::timespec) -> io::Result<i32> {
         (self.wait)(self, abstime)
     }
 
-    pub fn signal(&self, wait_for_accept: bool) -> std::io::Result<i32> {
+    pub fn signal(&self, wait_for_accept: bool) -> io::Result<i32> {
         (self.signal)(self, wait_for_accept)
     }
 
-    pub fn accept(&self) -> std::io::Result<i32> {
+    pub fn accept(&self) -> io::Result<i32> {
         (self.accept)(self)
     }
 }
@@ -194,7 +194,7 @@ pub struct LoopUtilsImpl {
         &LoopUtilsImpl,
         source: &mut Pin<Box<LoopUtilsSource>>,
         mask: flags::Io,
-    ) -> std::io::Result<i32>,
+    ) -> io::Result<i32>,
     pub add_idle: fn(
         &LoopUtilsImpl,
         enabled: bool,
@@ -204,11 +204,10 @@ pub struct LoopUtilsImpl {
         &LoopUtilsImpl,
         source: &mut Pin<Box<LoopUtilsSource>>,
         enabled: bool,
-    ) -> std::io::Result<i32>,
+    ) -> io::Result<i32>,
     pub add_event:
         fn(&LoopUtilsImpl, func: Box<SourceEventFn>) -> Option<Pin<Box<LoopUtilsSource>>>,
-    pub signal_event:
-        fn(&LoopUtilsImpl, source: &mut Pin<Box<LoopUtilsSource>>) -> std::io::Result<i32>,
+    pub signal_event: fn(&LoopUtilsImpl, source: &mut Pin<Box<LoopUtilsSource>>) -> io::Result<i32>,
     pub add_timer:
         fn(&LoopUtilsImpl, func: Box<SourceTimerFn>) -> Option<Pin<Box<LoopUtilsSource>>>,
     pub update_timer: fn(
@@ -217,7 +216,7 @@ pub struct LoopUtilsImpl {
         value: &libc::timespec,
         interval: Option<&libc::timespec>,
         absolute: bool,
-    ) -> std::io::Result<i32>,
+    ) -> io::Result<i32>,
     pub add_signal: fn(
         &LoopUtilsImpl,
         signal_number: i32,
@@ -244,7 +243,7 @@ impl LoopUtilsImpl {
         &self,
         source: &mut Pin<Box<LoopUtilsSource>>,
         mask: flags::Io,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         (self.update_io)(self, source, mask)
     }
 
@@ -260,7 +259,7 @@ impl LoopUtilsImpl {
         &self,
         source: &mut Pin<Box<LoopUtilsSource>>,
         enabled: bool,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         (self.enable_idle)(self, source, enabled)
     }
 
@@ -268,7 +267,7 @@ impl LoopUtilsImpl {
         (self.add_event)(self, func)
     }
 
-    pub fn signal_event(&self, source: &mut Pin<Box<LoopUtilsSource>>) -> std::io::Result<i32> {
+    pub fn signal_event(&self, source: &mut Pin<Box<LoopUtilsSource>>) -> io::Result<i32> {
         (self.signal_event)(self, source)
     }
 
@@ -282,7 +281,7 @@ impl LoopUtilsImpl {
         value: &libc::timespec,
         interval: Option<&libc::timespec>,
         absolute: bool,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         (self.update_timer)(self, source, value, interval, absolute)
     }
 

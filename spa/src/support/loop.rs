@@ -4,7 +4,7 @@
 
 use std::any::Any;
 use std::collections::HashMap;
-use std::io::{Error, ErrorKind};
+use std::io;
 use std::os::fd::RawFd;
 use std::pin::Pin;
 
@@ -22,7 +22,7 @@ pub struct Loop {
 }
 
 impl Loop {
-    pub fn new_impl(support: &interface::Support) -> std::io::Result<LoopImpl> {
+    pub fn new_impl(support: &interface::Support) -> io::Result<LoopImpl> {
         let system_iface = super::plugin()
             .init(None, support)
             .unwrap()
@@ -51,14 +51,14 @@ impl Loop {
         this: &mut LoopImpl,
         source: &r#loop::Source,
         func: Box<SourceFn>,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         // Shenanigans until downcast_mut_unchecked() is stable
         let inner = unsafe { Pin::into_inner_unchecked(this.inner.as_mut()) };
         let self_ = unsafe { &mut *(inner as *mut dyn Any as *mut Loop) };
 
         let fd = source.fd;
-        let events =
-            flags::Io::from_bits(source.mask).ok_or(Error::from(ErrorKind::InvalidInput))?;
+        let events = flags::Io::from_bits(source.mask)
+            .ok_or(io::Error::from(io::ErrorKind::InvalidInput))?;
         let mut source_ = Box::pin(*source);
         let data = Pin::into_inner(source_.as_mut()) as *mut Source as u64;
 
@@ -70,7 +70,7 @@ impl Loop {
         self_.system.pollfd_add(self_.pollfd, fd, events, data)
     }
 
-    fn update_source(this: &mut LoopImpl, source: &r#loop::Source) -> std::io::Result<i32> {
+    fn update_source(this: &mut LoopImpl, source: &r#loop::Source) -> io::Result<i32> {
         // Shenanigans until downcast_mut_unchecked() is stable
         let inner = unsafe { Pin::into_inner_unchecked(this.inner.as_mut()) };
         let self_ = unsafe { &mut *(inner as *mut dyn Any as *mut Loop) };
@@ -79,9 +79,9 @@ impl Loop {
         let entry = self_
             .sources
             .get_mut(&fd)
-            .ok_or(std::io::Error::from(std::io::ErrorKind::NotFound))?;
-        let events =
-            flags::Io::from_bits(source.mask).ok_or(Error::from(ErrorKind::InvalidInput))?;
+            .ok_or(io::Error::from(io::ErrorKind::NotFound))?;
+        let events = flags::Io::from_bits(source.mask)
+            .ok_or(io::Error::from(io::ErrorKind::InvalidInput))?;
         let data = Pin::into_inner(entry.0.as_mut()) as *mut Source as u64;
 
         // Update the mask, as requested
@@ -90,7 +90,7 @@ impl Loop {
         self_.system.pollfd_mod(self_.pollfd, fd, events, data)
     }
 
-    fn remove_source(this: &mut LoopImpl, fd: RawFd) -> std::io::Result<i32> {
+    fn remove_source(this: &mut LoopImpl, fd: RawFd) -> io::Result<i32> {
         // Shenanigans until downcast_mut_unchecked() is stable
         let inner = unsafe { Pin::into_inner_unchecked(this.inner.as_mut()) };
         let self_ = unsafe { &mut *(inner as *mut dyn Any as *mut Loop) };
@@ -106,7 +106,7 @@ impl Loop {
         _data: &[u8],
         _block: bool,
         _func: Box<InvokeFn>,
-    ) -> std::io::Result<i32> {
-        Err(Error::from(ErrorKind::NotFound))
+    ) -> io::Result<i32> {
+        Err(io::Error::from(io::ErrorKind::NotFound))
     }
 }
