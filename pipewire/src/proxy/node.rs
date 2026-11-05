@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
 use std::sync::{Arc, Mutex};
 
 use bitflags::bitflags;
@@ -30,8 +31,7 @@ refcounted! {
 
 #[allow(clippy::type_complexity)]
 pub(crate) struct NodeMethods<T> {
-    pub(crate) subscribe_params:
-        Box<dyn FnMut(&T, &[spa::param::ParamType]) -> std::io::Result<()>>,
+    pub(crate) subscribe_params: Box<dyn FnMut(&T, &[spa::param::ParamType]) -> io::Result<()>>,
     pub(crate) enum_params: Box<
         dyn FnMut(
             &T,
@@ -40,7 +40,7 @@ pub(crate) struct NodeMethods<T> {
             u32,
             u32,
             Option<ParamBuilder>,
-        ) -> std::io::Result<()>,
+        ) -> io::Result<()>,
     >,
     pub(crate) set_param: Box<
         dyn FnMut(
@@ -49,13 +49,13 @@ pub(crate) struct NodeMethods<T> {
             spa::pod::types::ObjectType,
             u32,
             Box<dyn FnOnce(spa::pod::builder::ObjectBuilder) -> spa::pod::builder::ObjectBuilder>,
-        ) -> std::io::Result<()>,
+        ) -> io::Result<()>,
     >,
     pub(crate) send_command: Box<
         dyn FnMut(
             &T,
             Box<dyn FnOnce(spa::pod::builder::Builder) -> spa::pod::builder::Builder>,
-        ) -> std::io::Result<()>,
+        ) -> io::Result<()>,
     >,
 }
 
@@ -165,7 +165,7 @@ impl Node {
     }
 
     /// Register for notifications of the specified param types.
-    pub fn subscribe_params(&self, ids: &[spa::param::ParamType]) -> std::io::Result<()> {
+    pub fn subscribe_params(&self, ids: &[spa::param::ParamType]) -> io::Result<()> {
         object_invoke!(self, subscribe_params, ids)
     }
 
@@ -177,7 +177,7 @@ impl Node {
         start: u32,
         num: u32,
         filter: Option<ParamBuilder>,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         object_invoke!(self, enum_params, seq, id, start, num, filter)
     }
 
@@ -190,7 +190,7 @@ impl Node {
         builder: Box<
             dyn FnOnce(spa::pod::builder::ObjectBuilder) -> spa::pod::builder::ObjectBuilder,
         >,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         object_invoke!(self, set_param, param_id, object_type, flags, builder)
     }
 
@@ -198,7 +198,7 @@ impl Node {
     pub fn send_command(
         &self,
         builder: Box<dyn FnOnce(spa::pod::builder::Builder) -> spa::pod::builder::Builder>,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         object_invoke!(self, send_command, builder)
     }
 

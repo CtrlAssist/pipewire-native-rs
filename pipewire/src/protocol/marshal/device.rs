@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
+
 use pipewire_native_macros as macros;
 use pipewire_native_spa::{
     self as spa,
@@ -82,8 +84,8 @@ impl Methods {
                             )
                             .build()
                             .map_err(|e| {
-                                std::io::Error::new(
-                                    std::io::ErrorKind::InvalidData,
+                                io::Error::new(
+                                    io::ErrorKind::InvalidData,
                                     format!("Could not build param: {e:?}")
                                 )
                             })?;
@@ -119,8 +121,8 @@ impl Methods {
                     )
                     .build()
                     .map_err(|e| {
-                        std::io::Error::new(
-                            std::io::ErrorKind::InvalidData,
+                        io::Error::new(
+                            io::ErrorKind::InvalidData,
                             format!("Could not build param: {e:?}")
                         )
                     })?;
@@ -168,7 +170,7 @@ impl Events {
         connection: &Connection,
         header: &super::message::Header,
         device: Device,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         let event = connection.decode_core_message::<Events>(header)?;
 
         trace!("got event: {event:?}");

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
 use std::collections::HashMap;
+use std::io;
 use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
@@ -124,7 +125,7 @@ impl Support {
         lib: Option<&str>,
         factory_name: &str,
         info: Option<&Properties>,
-    ) -> std::io::Result<Box<dyn spa::interface::plugin::Handle + Send + Sync>> {
+    ) -> io::Result<Box<dyn spa::interface::plugin::Handle + Send + Sync>> {
         let mut inner = self.inner.lock().unwrap();
         let lib = lib.unwrap_or(&self.support_lib);
 
@@ -157,8 +158,8 @@ impl Support {
         }
 
         let plugin = plugin.ok_or_else(|| {
-            std::io::Error::new(
-                std::io::ErrorKind::NotFound,
+            io::Error::new(
+                io::ErrorKind::NotFound,
                 format!("Plugin not found: {}", lib),
             )
         })?;
@@ -172,8 +173,8 @@ impl Support {
                     inner.factories.get(&factory_key).unwrap()
                 }
                 None => {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::NotFound,
+                    return Err(io::Error::new(
+                        io::ErrorKind::NotFound,
                         format!("Factory not found: {}", factory_name),
                     ))
                 }
@@ -183,7 +184,7 @@ impl Support {
         let handle = factory
             .init(info.map(|p| p.dict()), &inner.support)
             .map_err(|_| {
-                std::io::Error::other(format!("Failed to initialize factory: {}", factory_name))
+                io::Error::other(format!("Failed to initialize factory: {}", factory_name))
             })?;
 
         Ok(handle)
@@ -194,15 +195,15 @@ impl Support {
         factory_name: &str,
         iface_types: &[&'static str],
         info: Option<&Properties>,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         let handle = self.load_spa_handle(None, factory_name, info)?;
 
         let mut inner = self.inner.lock().unwrap();
 
         for iface_type in iface_types {
             let iface = handle.get_interface(iface_type).ok_or_else(|| {
-                std::io::Error::new(
-                    std::io::ErrorKind::NotFound,
+                io::Error::new(
+                    io::ErrorKind::NotFound,
                     format!("Interface not found: {}", iface_type),
                 )
             })?;

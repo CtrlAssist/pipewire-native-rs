@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
+
 use pipewire_native_macros as macros;
 use pipewire_native_spa::{
     self as spa, param,
@@ -131,7 +133,7 @@ impl Events {
         connection: &Connection,
         header: &super::message::Header,
         profiler: Profiler,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         let event = connection.decode_core_message::<Events>(header)?;
 
         trace!("got event: {event:?}");
@@ -145,10 +147,7 @@ impl Events {
         Ok(())
     }
 
-    fn demarshal_profile_event(
-        profiler: Profiler,
-        profile_event: ProfileEvent,
-    ) -> std::io::Result<()> {
+    fn demarshal_profile_event(profiler: Profiler, profile_event: ProfileEvent) -> io::Result<()> {
         let mut profile_event_parser = Parser::new(profile_event.pod.data());
         let result = profile_event_parser.pop_struct(|struct_parser| {
             let mut count = 0;
@@ -227,8 +226,8 @@ impl Events {
             Ok(())
         });
         result.map_err(|e| {
-            std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
+            io::Error::new(
+                io::ErrorKind::InvalidData,
                 format!("Could not parse Profiler profile event as struct of SPA Objects: {e:?}"),
             )
         })?;

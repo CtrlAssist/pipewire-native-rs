@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
 use std::{
+    io,
     os::{
         fd::{AsRawFd, RawFd},
         unix::net::UnixStream,
@@ -92,8 +93,8 @@ impl Client {
     pub(crate) fn connect(
         &self,
         props: Option<&spa::dict::Dict>,
-        done_cb: Option<Box<dyn Fn(std::io::Result<()>)>>,
-    ) -> std::io::Result<()> {
+        done_cb: Option<Box<dyn Fn(io::Result<()>)>>,
+    ) -> io::Result<()> {
         // TODO: Implement PW_KEY_REMOTE_INTENTION != "generic" (i.e. screencast and internal remotes)
         self.connect_local_socket(props, done_cb)
     }
@@ -109,7 +110,7 @@ impl Client {
         *self.inner.last_in_seq.write().unwrap() = 0;
     }
 
-    pub(crate) fn set_stream(&self, stream: UnixStream) -> std::io::Result<()> {
+    pub(crate) fn set_stream(&self, stream: UnixStream) -> io::Result<()> {
         debug!("Setting fd on connection: {stream:?}");
 
         let fd = stream.as_raw_fd();
@@ -155,10 +156,7 @@ impl Client {
         trace!("on remote data: {mask:?}");
 
         if mask.intersects(spa::flags::Io::ERR | spa::flags::Io::HUP) {
-            self.on_connection_error(
-                std::io::Error::from(std::io::ErrorKind::BrokenPipe),
-                "I/O error",
-            );
+            self.on_connection_error(io::Error::from(io::ErrorKind::BrokenPipe), "I/O error");
             return;
         }
 
@@ -215,7 +213,7 @@ impl Client {
         }
     }
 
-    fn process_messages(&self) -> std::io::Result<()> {
+    fn process_messages(&self) -> io::Result<()> {
         let core = self.core();
         let header = self.inner.connection.next_message()?;
         let object_type = match core.find_proxy_type(header.id as Id) {
@@ -312,7 +310,7 @@ impl Client {
         Ok(())
     }
 
-    fn on_connection_error(&self, err: std::io::Error, msg: &str) {
+    fn on_connection_error(&self, err: io::Error, msg: &str) {
         warn!("Got connection error: {:?}", err);
 
         if let Some(source) = self.inner.source.write().unwrap().take() {
@@ -333,8 +331,8 @@ impl Client {
     fn connect_local_socket(
         &self,
         props: Option<&spa::dict::Dict>,
-        done_cb: Option<Box<dyn Fn(std::io::Result<()>)>>,
-    ) -> std::io::Result<()> {
+        done_cb: Option<Box<dyn Fn(io::Result<()>)>>,
+    ) -> io::Result<()> {
         let manager = props.and_then(|p| p.lookup(keys::REMOTE_INTENTION)) == Some("manager");
         let mut remote_name = core::get_remote(props);
 
@@ -370,8 +368,8 @@ impl Client {
         &self,
         path: Option<&str>,
         name: &str,
-        done_cb: &Option<Box<dyn Fn(std::io::Result<()>)>>,
-    ) -> std::io::Result<()> {
+        done_cb: &Option<Box<dyn Fn(io::Result<()>)>>,
+    ) -> io::Result<()> {
         let mut socket_path = PathBuf::new();
 
         if let Some(path) = path {

@@ -4,6 +4,7 @@
 
 use std::{
     ffi::CStr,
+    io,
     pin::Pin,
     sync::{Arc, LazyLock, RwLock},
 };
@@ -57,7 +58,7 @@ static PROCESS_NAME: LazyLock<String> = LazyLock::new(|| {
 impl Context {
     /// Creates a new context using the given main loop and properties. Communication with the
     /// PipeWire server in subsequent API calls will happen on the given main loop.
-    pub fn new(main_loop: &MainLoop, properties: Properties) -> std::io::Result<Self> {
+    pub fn new(main_loop: &MainLoop, properties: Properties) -> io::Result<Self> {
         let inner = InnerContext::new(main_loop.clone(), properties)?;
         let context = Context {
             inner: new_refcounted(inner),
@@ -97,13 +98,13 @@ impl Context {
 
     /// Attemps to create a connection to the PipeWire server. The connection is represented by the
     /// returned [Core], which can then be used for further interaction with the PipeWire server.
-    pub fn connect(&self, properties: Option<Properties>) -> std::io::Result<Core> {
+    pub fn connect(&self, properties: Option<Properties>) -> io::Result<Core> {
         Core::new(self, properties.unwrap_or_default())
     }
 }
 
 impl InnerContext {
-    fn new(main_loop: MainLoop, properties: Properties) -> std::io::Result<Self> {
+    fn new(main_loop: MainLoop, properties: Properties) -> io::Result<Self> {
         // TODO: plugin loader interface
         let support = main_loop.support();
         let system = GLOBAL_SUPPORT
@@ -195,7 +196,7 @@ impl InnerContext {
         Ok(this)
     }
 
-    fn load_conf(&mut self) -> std::io::Result<()> {
+    fn load_conf(&mut self) -> io::Result<()> {
         let conf_prefix = std::env::var("PIPEWIRE_CONFIG_PREFIX").ok().or_else(|| {
             self.properties
                 .read()

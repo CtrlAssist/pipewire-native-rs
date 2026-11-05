@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
 use std::{
-    io::{Read, Write},
+    io::{self, Read, Write},
     os::{fd::RawFd, unix::net::UnixStream},
     sync::{Arc, Mutex, RwLock},
 };
@@ -96,7 +96,7 @@ impl Connection {
         &self,
         id: Id,
         object: T,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         let seq = *self.inner.out_seq.read().unwrap();
 
         let recv_generation = self.inner.last_recv_generation.read().unwrap();
@@ -140,8 +140,8 @@ impl Connection {
                 Err(spa::pod::Error::NoSpace) => {
                     let capacity = buf.len();
                     if capacity > MAX_MESSAGE_SIZE {
-                        return Err(std::io::Error::new(
-                            std::io::ErrorKind::InvalidInput,
+                        return Err(io::Error::new(
+                            io::ErrorKind::InvalidInput,
                             format!("cannot send message > {MAX_MESSAGE_SIZE}"),
                         ));
                     }
@@ -164,7 +164,7 @@ impl Connection {
         Ok(())
     }
 
-    pub(crate) fn flush(&self) -> std::io::Result<()> {
+    pub(crate) fn flush(&self) -> io::Result<()> {
         let mut o_stream = self.inner.stream.write().unwrap();
         let stream = o_stream.as_mut().unwrap();
         let mut buf = self.inner.out_buf.write().unwrap();
@@ -178,7 +178,7 @@ impl Connection {
             let sent = match stream.write(&buf[idx..*size]) {
                 Ok(size) => size,
                 Err(err) => {
-                    if err.kind() == std::io::ErrorKind::Interrupted {
+                    if err.kind() == io::ErrorKind::Interrupted {
                         continue;
                     } else {
                         res = Err(err);
@@ -201,7 +201,7 @@ impl Connection {
         res
     }
 
-    pub(crate) fn next_message(&self) -> std::io::Result<Header> {
+    pub(crate) fn next_message(&self) -> io::Result<Header> {
         loop {
             let (wanted_capacity, header) = self.parse_next()?;
             trace!(
@@ -253,7 +253,7 @@ impl Connection {
     pub(crate) fn decode_message<T: Marshallable, F: Pod<DecodesTo = F>>(
         &self,
         header: &Header,
-    ) -> std::io::Result<(T, Option<F>)> {
+    ) -> io::Result<(T, Option<F>)> {
         let buf = self.inner.in_buf.read().unwrap();
         let mut size = self.inner.in_size.write().unwrap();
         let mut offset = self.inner.in_offset.write().unwrap();
@@ -271,16 +271,16 @@ impl Connection {
         }
 
         let (body, body_size) = T::decode(header.opcode, &buf[start..end]).map_err(|e| {
-            std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
+            io::Error::new(
+                io::ErrorKind::InvalidData,
                 format!("Could not decode message body: {e:?}"),
             )
         })?;
 
         let (footer, footer_size) = if body_size < header.size as usize {
             let (f, fs) = F::decode(&buf[start + body_size..]).map_err(|e| {
-                std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
+                io::Error::new(
+                    io::ErrorKind::InvalidData,
                     format!("Could not decode message footer: {e:?}"),
                 )
             })?;
@@ -290,8 +290,8 @@ impl Connection {
         };
 
         if body_size + footer_size != header.size as usize {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
                 format!(
                     "Mismatched message size({}) and body size({}) + footer_size({})",
                     header.size, body_size, footer_size
@@ -302,10 +302,7 @@ impl Connection {
         Ok((body, footer))
     }
 
-    pub(crate) fn decode_core_message<T: Marshallable>(
-        &self,
-        header: &Header,
-    ) -> std::io::Result<T> {
+    pub(crate) fn decode_core_message<T: Marshallable>(&self, header: &Header) -> io::Result<T> {
         let (object, footer) = self.decode_message(header)?;
 
         self.update_generation(footer.as_ref());
@@ -327,7 +324,7 @@ impl Connection {
         }
     }
 
-    fn parse_next(&self) -> std::io::Result<(usize, Option<Header>)> {
+    fn parse_next(&self) -> io::Result<(usize, Option<Header>)> {
         let size = *self.inner.in_size.read().unwrap();
         let offset = *self.inner.in_offset.read().unwrap();
 
@@ -341,8 +338,8 @@ impl Connection {
         let header = match Header::decode(&buf[offset..size]) {
             Ok((header, _)) => header,
             Err(e) => {
-                return Err(std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
                     format!("Failed to parse message: {e:?}"),
                 ))
             }
@@ -354,7 +351,7 @@ impl Connection {
         ))
     }
 
-    fn read(&self) -> std::io::Result<()> {
+    fn read(&self) -> io::Result<()> {
         let mut stream_ref = self.inner.stream.write().unwrap();
         let stream = stream_ref.as_mut().unwrap();
         let mut buf = self.inner.in_buf.write().unwrap();
@@ -370,7 +367,7 @@ impl Connection {
             Ok(())
         } else {
             // Nothing to process, we're done
-            Err(std::io::Error::from_raw_os_error(libc::EAGAIN))
+            Err(io::Error::from_raw_os_error(libc::EAGAIN))
         }
     }
 }

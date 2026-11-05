@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
 use std::{
+    io,
     os::fd::RawFd,
     sync::{Arc, Mutex, RwLock},
 };
@@ -55,7 +56,7 @@ refcounted! {
 }
 
 impl Core {
-    pub(crate) fn new(context: &Context, properties: Properties) -> std::io::Result<Self> {
+    pub(crate) fn new(context: &Context, properties: Properties) -> io::Result<Self> {
         debug!("Creating new core");
 
         let this = Self {
@@ -202,7 +203,7 @@ impl Core {
         self.inner.client.connection()
     }
 
-    pub(crate) fn new_object(&self, type_: &str) -> std::io::Result<Box<dyn HasProxy>> {
+    pub(crate) fn new_object(&self, type_: &str) -> io::Result<Box<dyn HasProxy>> {
         let new_object: Box<dyn HasProxy> = match type_ {
             types::interface::CLIENT => Box::new(proxy::client::Client::new(self)),
             types::interface::DEVICE => Box::new(proxy::device::Device::new(self)),
@@ -214,8 +215,8 @@ impl Core {
             types::interface::PORT => Box::new(proxy::port::Port::new(self)),
             types::interface::PROFILER => Box::new(proxy::profiler::Profiler::new(self)),
             _ => {
-                return Err(std::io::Error::new(
-                    std::io::ErrorKind::Unsupported,
+                return Err(io::Error::new(
+                    io::ErrorKind::Unsupported,
                     format!("Unsupported proxy type {type_}"),
                 ))
             }
@@ -265,13 +266,13 @@ impl Core {
     }
 
     /// Trigger a `sync` message to the server, flushing all pending messages.
-    pub fn sync(&self) -> std::io::Result<u32> {
+    pub fn sync(&self) -> io::Result<u32> {
         object_invoke!(self, sync, 0)
     }
 
     /// Retrieve a [Registry](proxy::registry::Registry). This can be used to query and track
     /// objects exposed by the server.
-    pub fn registry(&self) -> std::io::Result<proxy::registry::Registry> {
+    pub fn registry(&self) -> io::Result<proxy::registry::Registry> {
         object_invoke!(self, get_registry)
     }
 
@@ -282,12 +283,12 @@ impl Core {
         type_: &str,
         version: u32,
         props: &Properties,
-    ) -> std::io::Result<Box<dyn HasProxy>> {
+    ) -> io::Result<Box<dyn HasProxy>> {
         object_invoke!(self, create_object, factory_name, type_, version, props)
     }
 
     /// Destroy a proxy.
-    pub fn destroy(&self, object: &dyn HasProxy) -> std::io::Result<()> {
+    pub fn destroy(&self, object: &dyn HasProxy) -> io::Result<()> {
         object_invoke!(self, destroy, object)
     }
 
@@ -346,15 +347,15 @@ pub struct CoreInfo<'a> {
 
 #[allow(clippy::type_complexity)]
 pub(crate) struct CoreMethods<T> {
-    pub(crate) hello: Box<dyn FnMut(&T, u32) -> std::io::Result<()>>,
-    pub(crate) sync: Box<dyn FnMut(&T, Id) -> std::io::Result<u32>>,
-    pub(crate) pong: Box<dyn FnMut(&T, Id, u32) -> std::io::Result<()>>,
+    pub(crate) hello: Box<dyn FnMut(&T, u32) -> io::Result<()>>,
+    pub(crate) sync: Box<dyn FnMut(&T, Id) -> io::Result<u32>>,
+    pub(crate) pong: Box<dyn FnMut(&T, Id, u32) -> io::Result<()>>,
     #[allow(unused)]
-    pub(crate) error: Box<dyn FnMut(&T, u32, u32, &str) -> std::io::Result<()>>,
-    pub(crate) get_registry: Box<dyn FnMut(&T) -> std::io::Result<proxy::registry::Registry>>,
+    pub(crate) error: Box<dyn FnMut(&T, u32, u32, &str) -> io::Result<()>>,
+    pub(crate) get_registry: Box<dyn FnMut(&T) -> io::Result<proxy::registry::Registry>>,
     pub(crate) create_object:
-        Box<dyn FnMut(&T, &str, &str, u32, &Properties) -> std::io::Result<Box<dyn HasProxy>>>,
-    pub(crate) destroy: Box<dyn FnMut(&T, &dyn HasProxy) -> std::io::Result<()>>,
+        Box<dyn FnMut(&T, &str, &str, u32, &Properties) -> io::Result<Box<dyn HasProxy>>>,
+    pub(crate) destroy: Box<dyn FnMut(&T, &dyn HasProxy) -> io::Result<()>>,
 }
 
 /// Events that may be emitted by a [Core] proxy object.

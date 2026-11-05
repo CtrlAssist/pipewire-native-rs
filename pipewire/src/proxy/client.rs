@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
 use std::sync::{Arc, Mutex};
 
 use bitflags::bitflags;
@@ -27,11 +28,10 @@ refcounted! {
 
 #[allow(clippy::type_complexity)]
 pub(crate) struct ClientMethods<T> {
-    pub(crate) error: Box<dyn FnMut(&T, u32, u32, &str) -> std::io::Result<()>>,
-    pub(crate) update_properties: Box<dyn FnMut(&T, &Properties) -> std::io::Result<()>>,
-    pub(crate) get_permissions: Box<dyn FnMut(&T, u32, u32) -> std::io::Result<()>>,
-    pub(crate) update_permissions:
-        Box<dyn FnMut(&T, &[permission::Permission]) -> std::io::Result<()>>,
+    pub(crate) error: Box<dyn FnMut(&T, u32, u32, &str) -> io::Result<()>>,
+    pub(crate) update_properties: Box<dyn FnMut(&T, &Properties) -> io::Result<()>>,
+    pub(crate) get_permissions: Box<dyn FnMut(&T, u32, u32) -> io::Result<()>>,
+    pub(crate) update_permissions: Box<dyn FnMut(&T, &[permission::Permission]) -> io::Result<()>>,
 }
 
 bitflags! {
@@ -100,20 +100,17 @@ impl Client {
     }
 
     /// Signal an error to the client.
-    pub fn error(&self, id: u32, res: u32, message: &str) -> std::io::Result<()> {
+    pub fn error(&self, id: u32, res: u32, message: &str) -> io::Result<()> {
         object_invoke!(self, error, id, res, message)
     }
 
     /// Retrieve permissions of a client.
-    pub fn permissions(&self, index: u32, num: u32) -> std::io::Result<()> {
+    pub fn permissions(&self, index: u32, num: u32) -> io::Result<()> {
         object_invoke!(self, get_permissions, index, num)
     }
 
     /// Update permissions of a client.
-    pub fn update_permissions(
-        &self,
-        permissions: &[permission::Permission],
-    ) -> std::io::Result<()> {
+    pub fn update_permissions(&self, permissions: &[permission::Permission]) -> io::Result<()> {
         object_invoke!(self, update_permissions, permissions)
     }
 

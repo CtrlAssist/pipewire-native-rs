@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
 use std::sync::{Arc, Mutex};
 
 use pipewire_native_spa as spa;
@@ -25,8 +26,8 @@ refcounted! {
 #[allow(clippy::type_complexity)]
 pub(crate) struct MetadataMethods<T> {
     pub(crate) set_property:
-        Box<dyn FnMut(&T, Id, Option<&str>, Option<&str>, Option<&str>) -> std::io::Result<()>>,
-    pub(crate) clear: Box<dyn FnMut(&T) -> std::io::Result<()>>,
+        Box<dyn FnMut(&T, Id, Option<&str>, Option<&str>, Option<&str>) -> io::Result<()>>,
+    pub(crate) clear: Box<dyn FnMut(&T) -> io::Result<()>>,
 }
 
 /// Metadata events that can be subscribed to.
@@ -81,12 +82,12 @@ impl Metadata {
         key: Option<&str>,
         type_: Option<&str>,
         value: Option<&str>,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         object_invoke!(self, set_property, subject, key, type_, value)
     }
 
     /// Clear all metadata.
-    pub fn clear(&self) -> std::io::Result<()> {
+    pub fn clear(&self) -> io::Result<()> {
         object_invoke!(self, clear)
     }
 

@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
 use std::sync::{Arc, Mutex};
 
 use pipewire_native_spa as spa;
@@ -28,8 +29,8 @@ refcounted! {
 
 #[allow(clippy::type_complexity)]
 pub(crate) struct RegistryMethods<T> {
-    pub bind: Box<dyn FnMut(&T, Id, &str, u32) -> std::io::Result<Box<dyn HasProxy>>>,
-    pub destroy: Box<dyn FnMut(&T, Id) -> std::io::Result<()>>,
+    pub bind: Box<dyn FnMut(&T, Id, &str, u32) -> io::Result<Box<dyn HasProxy>>>,
+    pub destroy: Box<dyn FnMut(&T, Id) -> io::Result<()>>,
 }
 
 /// Events that might be emitted by a [Registry].
@@ -85,13 +86,13 @@ impl Registry {
 
     /// "Bind" to a given object, creating a proxy for it that can be used for method calls and
     /// event notifications.
-    pub fn bind(&self, id: Id, type_: &str, version: u32) -> std::io::Result<Box<dyn HasProxy>> {
+    pub fn bind(&self, id: Id, type_: &str, version: u32) -> io::Result<Box<dyn HasProxy>> {
         object_invoke!(self, bind, id, type_, version)
     }
 
     /// Try to destroy the global object corresponding to this proxy. This may fail if the client
     /// does not have sufficient permissions.
-    pub fn destroy(&self, id: Id) -> std::io::Result<()> {
+    pub fn destroy(&self, id: Id) -> io::Result<()> {
         object_invoke!(self, destroy, id)
     }
 

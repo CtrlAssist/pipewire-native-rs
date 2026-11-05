@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
 use std::sync::{Arc, Mutex};
 
 use bitflags::bitflags;
@@ -30,8 +31,7 @@ refcounted! {
 
 #[allow(clippy::type_complexity)]
 pub(crate) struct PortMethods<T> {
-    pub(crate) subscribe_params:
-        Box<dyn FnMut(&T, &[spa::param::ParamType]) -> std::io::Result<()>>,
+    pub(crate) subscribe_params: Box<dyn FnMut(&T, &[spa::param::ParamType]) -> io::Result<()>>,
     pub(crate) enum_params: Box<
         dyn FnMut(
             &T,
@@ -40,7 +40,7 @@ pub(crate) struct PortMethods<T> {
             u32,
             u32,
             Option<ParamBuilder>,
-        ) -> std::io::Result<()>,
+        ) -> io::Result<()>,
     >,
 }
 
@@ -128,7 +128,7 @@ impl Port {
     }
 
     /// Register for notifications of the specified param types.
-    pub fn subscribe_params(&self, ids: &[spa::param::ParamType]) -> std::io::Result<()> {
+    pub fn subscribe_params(&self, ids: &[spa::param::ParamType]) -> io::Result<()> {
         object_invoke!(self, subscribe_params, ids)
     }
 
@@ -140,7 +140,7 @@ impl Port {
         start: u32,
         num: u32,
         filter: Option<ParamBuilder>,
-    ) -> std::io::Result<()> {
+    ) -> io::Result<()> {
         object_invoke!(self, enum_params, seq, id, start, num, filter)
     }
 

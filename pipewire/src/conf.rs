@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Asymptotic Inc.
 // SPDX-FileCopyrightText: Copyright (c) 2025 Arun Raghavan
 
+use std::io;
 use std::path::{Path, PathBuf};
 
 // Include config directories from file generated in build.rs
@@ -15,19 +16,19 @@ fn is_valid_name(name: &str) -> bool {
     name == "null" || name.ends_with(".conf")
 }
 
-fn try_path(path: PathBuf) -> std::io::Result<PathBuf> {
+fn try_path(path: PathBuf) -> io::Result<PathBuf> {
     trace!("Trying path: {}", path.display());
     match path.try_exists() {
         Ok(true) => Ok(path),
-        Ok(false) => Err(std::io::Error::new(
-            std::io::ErrorKind::NotFound,
+        Ok(false) => Err(io::Error::new(
+            io::ErrorKind::NotFound,
             format!("Path does not exist: {}", path.display()),
         )),
         Err(e) => Err(e),
     }
 }
 
-fn get_abs_path(path: &Path) -> Option<std::io::Result<PathBuf>> {
+fn get_abs_path(path: &Path) -> Option<io::Result<PathBuf>> {
     if path.is_absolute() {
         Some(try_path(path.to_path_buf()))
     } else {
@@ -35,7 +36,7 @@ fn get_abs_path(path: &Path) -> Option<std::io::Result<PathBuf>> {
     }
 }
 
-fn get_envconf_path(path: &PathBuf) -> Option<std::io::Result<PathBuf>> {
+fn get_envconf_path(path: &PathBuf) -> Option<io::Result<PathBuf>> {
     if let Ok(config_dir) = std::env::var("PIPEWIRE_CONFIG_DIR") {
         Some(try_path(PathBuf::from(config_dir).join(path)))
     } else {
@@ -43,7 +44,7 @@ fn get_envconf_path(path: &PathBuf) -> Option<std::io::Result<PathBuf>> {
     }
 }
 
-fn get_homeconf_path(path: &PathBuf) -> Option<std::io::Result<PathBuf>> {
+fn get_homeconf_path(path: &PathBuf) -> Option<io::Result<PathBuf>> {
     if let Ok(xdg_home) = std::env::var("XDG_CONFIG_HOME") {
         let xdg_home_path = try_path(
             [&xdg_home, "pipewire"]
@@ -59,16 +60,16 @@ fn get_homeconf_path(path: &PathBuf) -> Option<std::io::Result<PathBuf>> {
     std::env::home_dir().map(|home| try_path(home.join(".config").join("pipewire").join(path)))
 }
 
-fn get_configdir_path(path: &PathBuf) -> std::io::Result<PathBuf> {
+fn get_configdir_path(path: &PathBuf) -> io::Result<PathBuf> {
     try_path(PathBuf::from(PIPEWIRE_CONFIG_DIR).join(path))
 }
 
-fn get_configdatadir_path(path: &PathBuf) -> std::io::Result<PathBuf> {
+fn get_configdatadir_path(path: &PathBuf) -> io::Result<PathBuf> {
     try_path(PathBuf::from(PIPEWIRE_CONFIG_DATA_DIR).join(path))
 }
 
 // Try to locate a file in some standard paths
-fn get_config_path(prefix: Option<&str>, name: &str) -> std::io::Result<PathBuf> {
+fn get_config_path(prefix: Option<&str>, name: &str) -> io::Result<PathBuf> {
     let mut config_path = PathBuf::new();
 
     if let Some(prefix) = prefix {
@@ -97,7 +98,7 @@ fn get_config_path(prefix: Option<&str>, name: &str) -> std::io::Result<PathBuf>
     get_configdir_path(&config_path).or_else(|_| get_configdatadir_path(&config_path))
 }
 
-fn spa_json_parse(config: &str) -> std::io::Result<String> {
+fn spa_json_parse(config: &str) -> io::Result<String> {
     // FIXME: GIANT HACK ALERT. Because we do not parse SPA JSON yet, we pass the config through
     // the spa-json-dump tool so we get valid JSON to work with.
     use std::process::Command;
@@ -107,21 +108,21 @@ fn spa_json_parse(config: &str) -> std::io::Result<String> {
         .stdout(std::process::Stdio::piped())
         .spawn()
         .and_then(|mut child| {
-            use std::io::Write;
+            use io::Write;
             child.stdin.as_mut().unwrap().write_all(config.as_bytes())?;
             child.wait_with_output()
         })?;
 
     if !output.status.success() {
-        return Err(std::io::Error::other(format!(
+        return Err(io::Error::other(format!(
             "spa-json-dump failed with status: {}",
             output.status
         )));
     }
 
     let json_output = String::from_utf8(output.stdout).map_err(|e| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
+        io::Error::new(
+            io::ErrorKind::InvalidData,
             format!("spa-json-dump output is not valid UTF-8: {e}"),
         )
     })?;
@@ -129,7 +130,7 @@ fn spa_json_parse(config: &str) -> std::io::Result<String> {
     Ok(json_output)
 }
 
-fn read_file(path: &PathBuf, properties: &mut Properties) -> std::io::Result<()> {
+fn read_file(path: &PathBuf, properties: &mut Properties) -> io::Result<()> {
     debug!("Reading config file: {}", path.display());
 
     if let Ok(config) = std::fs::read(path) {
@@ -137,21 +138,21 @@ fn read_file(path: &PathBuf, properties: &mut Properties) -> std::io::Result<()>
             Ok(config_str) => {
                 let spa_json_str = spa_json_parse(config_str)?;
                 properties.update_string(&spa_json_str).map_err(|err| {
-                    std::io::Error::new(
-                        std::io::ErrorKind::InvalidData,
+                    io::Error::new(
+                        io::ErrorKind::InvalidData,
                         format!("Could not update properties from config: {err}"),
                     )
                 })?;
                 Ok(())
             }
-            Err(e) => Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
+            Err(e) => Err(io::Error::new(
+                io::ErrorKind::InvalidData,
                 format!("Config file is not valid UTF-8: {e}"),
             )),
         }
     } else {
-        Err(std::io::Error::new(
-            std::io::ErrorKind::NotFound,
+        Err(io::Error::new(
+            io::ErrorKind::NotFound,
             format!("Could not read config file: {}", path.display()),
         ))
     }
@@ -161,12 +162,12 @@ pub(crate) fn load(
     prefix: Option<&str>,
     name: &str,
     properties: &mut Properties,
-) -> std::io::Result<()> {
+) -> io::Result<()> {
     debug!("Trying to load config file: {prefix:?}/{name}");
 
     if !is_valid_name(name) {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
             format!("Invalid config file name: {name}"),
         ));
     }

@@ -5,6 +5,7 @@
 use parking_lot::lock_api::RawMutex;
 use parking_lot::RwLock;
 use pipewire_native_spa::interface::r#loop::LoopControlHooks;
+use std::io;
 use std::sync::Arc;
 use std::thread;
 
@@ -18,7 +19,7 @@ default_topic!(log::topic::THREAD_LOOP);
 refcounted! {
     /// Provides a main loop implementation which runs in a separate thread.
     pub struct ThreadLoop {
-        thread: RwLock<Option<thread::JoinHandle<std::io::Result<i32>>>>,
+        thread: RwLock<Option<thread::JoinHandle<io::Result<i32>>>>,
         main_loop: MainLoop,
         mutex: Arc<parking_lot::Mutex<()>>,
     }
@@ -83,7 +84,7 @@ impl ThreadLoop {
                 let _guard = this.inner.mutex.lock();
 
                 if let Err(e) = this.inner.main_loop.run_once() {
-                    if e.kind() == std::io::ErrorKind::NotConnected {
+                    if e.kind() == io::ErrorKind::NotConnected {
                         error!("done: {e:?}");
                         break;
                     } else {

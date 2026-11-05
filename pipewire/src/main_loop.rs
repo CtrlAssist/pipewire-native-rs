@@ -8,6 +8,7 @@ use spa::flags;
 use spa::interface::r#loop::LoopUtilsSource;
 use spa::{emit_hook, hook::HookList};
 
+use std::io;
 use std::os::fd::RawFd;
 use std::pin::Pin;
 use std::sync::atomic::AtomicBool;
@@ -93,22 +94,22 @@ impl MainLoop {
         })
     }
 
-    pub(crate) fn set_running(&self) -> std::io::Result<()> {
+    pub(crate) fn set_running(&self) -> io::Result<()> {
         if self
             .inner
             .running
             .compare_exchange(false, true, Ordering::Relaxed, Ordering::Relaxed)
             .is_err()
         {
-            Err(std::io::Error::from(std::io::ErrorKind::AlreadyExists))
+            Err(io::Error::from(io::ErrorKind::AlreadyExists))
         } else {
             Ok(())
         }
     }
 
-    pub(crate) fn run_once(&self) -> std::io::Result<i32> {
+    pub(crate) fn run_once(&self) -> io::Result<i32> {
         if !self.inner.running.load(Ordering::Relaxed) {
-            return Err(std::io::Error::from(std::io::ErrorKind::NotConnected));
+            return Err(io::Error::from(io::ErrorKind::NotConnected));
         }
 
         self.inner.support.loop_control.enter();
@@ -145,7 +146,7 @@ impl MainLoop {
                 .loop_control
                 .iterate(Some(std::time::Duration::MAX))
             {
-                if res.kind() == std::io::ErrorKind::Interrupted {
+                if res.kind() == io::ErrorKind::Interrupted {
                     continue;
                 }
             }
@@ -203,26 +204,26 @@ impl MainLoop {
 
     /// Run one iteration of the loop, returning if no events occurred in `timeout` time. A value
     /// of `None` signifies an infinite timeout. Returns the number of iterations performed.
-    pub fn iterate(&self, timeout: Option<std::time::Duration>) -> std::io::Result<i32> {
+    pub fn iterate(&self, timeout: Option<std::time::Duration>) -> io::Result<i32> {
         trace!("iterate");
         self.inner.support.loop_control.iterate(timeout)
     }
 
     #[doc(hidden)]
-    pub fn check(&self) -> std::io::Result<i32> {
+    pub fn check(&self) -> io::Result<i32> {
         self.inner.support.loop_control.check()
     }
 
     /// Take the main loop lock, preventing it from running until the lock is released. The main
     /// loop takes this lock in each of its iterations.
-    pub fn lock(&self) -> std::io::Result<()> {
+    pub fn lock(&self) -> io::Result<()> {
         trace!("lock");
         self.inner.support.loop_control.lock()?;
         Ok(())
     }
 
     /// Release the main loop lock, allowing it to run again.
-    pub fn unlock(&self) -> std::io::Result<()> {
+    pub fn unlock(&self) -> io::Result<()> {
         trace!("unlock");
         self.inner.support.loop_control.unlock()?;
         Ok(())
@@ -230,19 +231,19 @@ impl MainLoop {
 
     /// Get the time corresponding to the specified timeout, which can be used with
     /// [MainLoop::wait].
-    pub fn get_time(&self, timeout: std::time::Duration) -> std::io::Result<libc::timespec> {
+    pub fn get_time(&self, timeout: std::time::Duration) -> io::Result<libc::timespec> {
         self.inner.support.loop_control.get_time(timeout)
     }
 
     /// Wait until the specified time or until signalled.
-    pub fn wait(&self, abstime: &libc::timespec) -> std::io::Result<()> {
+    pub fn wait(&self, abstime: &libc::timespec) -> io::Result<()> {
         debug!("wait");
         self.inner.support.loop_control.wait(abstime)?;
         Ok(())
     }
 
     /// Signal any threads waiting with [MainLoop::wait] to wake up.
-    pub fn signal(&self, wait_for_accept: bool) -> std::io::Result<()> {
+    pub fn signal(&self, wait_for_accept: bool) -> io::Result<()> {
         debug!("signal");
         self.inner.support.loop_control.signal(wait_for_accept)?;
         Ok(())
@@ -250,7 +251,7 @@ impl MainLoop {
 
     /// Acknowledge a [MainLoop::signal] with `wait_for_accept: true`, allowing that thread to
     /// proceed.
-    pub fn accept(&self) -> std::io::Result<()> {
+    pub fn accept(&self) -> io::Result<()> {
         debug!("accept");
         self.inner.support.loop_control.accept()?;
         Ok(())
@@ -272,7 +273,7 @@ impl MainLoop {
     }
 
     /// Update the set of events of interest (given by `mask`).
-    pub fn update_io(&self, source: &mut Source, mask: flags::Io) -> std::io::Result<i32> {
+    pub fn update_io(&self, source: &mut Source, mask: flags::Io) -> io::Result<i32> {
         self.inner
             .support
             .loop_utils
@@ -289,7 +290,7 @@ impl MainLoop {
     }
 
     /// Enable or disable an idle event source.
-    pub fn enable_idle(&self, source: &mut Source, enabled: bool) -> std::io::Result<i32> {
+    pub fn enable_idle(&self, source: &mut Source, enabled: bool) -> io::Result<i32> {
         debug!("idle {enabled}");
         self.inner
             .support
@@ -307,7 +308,7 @@ impl MainLoop {
     }
 
     /// Signal a source added with [Self::add_event].
-    pub fn signal_event(&self, source: &mut Source) -> std::io::Result<i32> {
+    pub fn signal_event(&self, source: &mut Source) -> io::Result<i32> {
         self.inner
             .support
             .loop_utils
@@ -330,7 +331,7 @@ impl MainLoop {
         value: &libc::timespec,
         interval: Option<&libc::timespec>,
         absolute: bool,
-    ) -> std::io::Result<i32> {
+    ) -> io::Result<i32> {
         self.inner
             .support
             .loop_utils
