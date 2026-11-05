@@ -5,13 +5,11 @@
 use pipewire_native::{self as pipewire, core::CoreEvents};
 use pipewire_native_spa as spa;
 
+use core::sync::atomic::{AtomicBool, Ordering};
 use std::{
     collections::{BTreeMap, HashMap},
     io,
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc, Mutex,
-    },
+    sync::{Arc, Mutex},
 };
 
 use pipewire::{

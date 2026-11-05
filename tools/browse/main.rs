@@ -5,13 +5,9 @@
 mod components;
 mod pw;
 
-use std::{
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc,
-    },
-    time::Duration,
-};
+use core::sync::atomic::{AtomicBool, Ordering};
+use core::time::Duration;
+use std::sync::Arc;
 
 use tuirealm::{
     event::{Key, KeyEvent},
