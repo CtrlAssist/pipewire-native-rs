@@ -17,6 +17,7 @@ use crate::interface::r#loop::*;
 use crate::interface::{self, ffi::CInterface};
 use crate::support::ffi::c_string;
 use crate::support::ffi::r#loop::common::{from_result, result_from};
+use crate::support::ffi::r#loop::panic;
 
 #[repr(C)]
 #[derive(Copy, Clone, Debug)]
@@ -62,13 +63,17 @@ unsafe impl Sync for CLoopControlImpl {}
 extern "C" fn loop_before_trampoline(data: *mut c_void) {
     let loop_control_impl_ = unsafe { (data as *mut CLoopControlImpl).as_ref().unwrap() };
 
-    emit_hook!(loop_control_impl_.hooks, before);
+    panic::guard((), || {
+        emit_hook!(loop_control_impl_.hooks, before);
+    });
 }
 
 extern "C" fn loop_after_trampoline(data: *mut c_void) {
     let loop_control_impl_ = unsafe { (data as *mut CLoopControlImpl).as_ref().unwrap() };
 
-    emit_hook!(loop_control_impl_.hooks, after);
+    panic::guard((), || {
+        emit_hook!(loop_control_impl_.hooks, after);
+    });
 }
 
 pub fn new_impl(interface: *mut CInterface) -> LoopControlImpl {
@@ -208,7 +213,11 @@ impl CLoopControlImpl {
             None => 0,
         };
 
-        result_from(unsafe { ((*funcs).iterate)(methods.iface.cb.data, timeout) })
+        let res = unsafe { ((*funcs).iterate)(methods.iface.cb.data, timeout) };
+        drop(control_impl);
+        panic::resume();
+
+        result_from(res)
     }
 
     fn check(this: &LoopControlImpl) -> io::Result<i32> {

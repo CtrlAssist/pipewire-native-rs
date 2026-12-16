@@ -19,7 +19,7 @@ use crate::{
 
 use crate::support::ffi::c_string;
 
-use super::result_from;
+use super::{panic, result_from};
 
 type CSourceIoFn = extern "C" fn(data: *mut c_void, fd: c_int, mask: c_uint);
 type CSourceIdleFn = extern "C" fn(data: *mut c_void);
@@ -106,14 +106,16 @@ impl CLoopUtilsImpl {
 
     #[no_mangle]
     extern "C" fn source_io_trampoline(data: *mut c_void, fd: c_int, mask: c_uint) {
-        let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
+        panic::guard((), || {
+            let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
 
-        let func = match source.cb {
-            LoopUtilsSourceCb::Io(ref mut f) => f,
-            _ => panic!("source_io_trampoline called with non-IO source"),
-        };
+            let func = match source.cb {
+                LoopUtilsSourceCb::Io(ref mut f) => f,
+                _ => panic!("source_io_trampoline called with non-IO source"),
+            };
 
-        (func)(fd, mask)
+            (func)(fd, mask)
+        })
     }
 
     fn add_io(
@@ -167,14 +169,16 @@ impl CLoopUtilsImpl {
 
     #[no_mangle]
     extern "C" fn source_idle_trampoline(data: *mut c_void) {
-        let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
+        panic::guard((), || {
+            let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
 
-        let func = match source.cb {
-            LoopUtilsSourceCb::Idle(ref mut f) => f,
-            _ => panic!("source_idle_trampoline called with non-idle source"),
-        };
+            let func = match source.cb {
+                LoopUtilsSourceCb::Idle(ref mut f) => f,
+                _ => panic!("source_idle_trampoline called with non-idle source"),
+            };
 
-        (func)()
+            (func)()
+        })
     }
 
     fn add_idle(
@@ -222,14 +226,16 @@ impl CLoopUtilsImpl {
 
     #[no_mangle]
     extern "C" fn source_event_trampoline(data: *mut c_void, count: c_ulong) {
-        let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
+        panic::guard((), || {
+            let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
 
-        let func = match source.cb {
-            LoopUtilsSourceCb::Event(ref mut f) => f,
-            _ => panic!("source_event_trampoline called with non-event source"),
-        };
+            let func = match source.cb {
+                LoopUtilsSourceCb::Event(ref mut f) => f,
+                _ => panic!("source_event_trampoline called with non-event source"),
+            };
 
-        (func)(count)
+            (func)(count)
+        })
     }
 
     fn add_event(
@@ -274,14 +280,16 @@ impl CLoopUtilsImpl {
 
     #[no_mangle]
     extern "C" fn source_timer_trampoline(data: *mut c_void, expirations: c_ulong) {
-        let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
+        panic::guard((), || {
+            let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
 
-        let func = match source.cb {
-            LoopUtilsSourceCb::Timer(ref mut f) => f,
-            _ => panic!("source_timer_trampoline called with non-timer source"),
-        };
+            let func = match source.cb {
+                LoopUtilsSourceCb::Timer(ref mut f) => f,
+                _ => panic!("source_timer_trampoline called with non-timer source"),
+            };
 
-        (func)(expirations)
+            (func)(expirations)
+        })
     }
 
     fn add_timer(
@@ -336,14 +344,16 @@ impl CLoopUtilsImpl {
 
     #[no_mangle]
     extern "C" fn source_signal_trampoline(data: *mut c_void, signal_number: c_int) {
-        let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
+        panic::guard((), || {
+            let source = unsafe { (data as *mut LoopUtilsSource).as_mut().unwrap() };
 
-        let func = match source.cb {
-            LoopUtilsSourceCb::Signal(ref mut f) => f,
-            _ => panic!("source_signal_trampoline called with non-signal source"),
-        };
+            let func = match source.cb {
+                LoopUtilsSourceCb::Signal(ref mut f) => f,
+                _ => panic!("source_signal_trampoline called with non-signal source"),
+            };
 
-        (func)(signal_number)
+            (func)(signal_number)
+        })
     }
 
     fn add_signal(
