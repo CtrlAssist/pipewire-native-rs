@@ -188,3 +188,65 @@ fn timer_callback(expirations: u64) {
     assert_eq!(expirations, 1);
     CALLBACKS.lock().unwrap().insert(TIMER_CB.to_string(), true);
 }
+
+/// A callback runs under the C loop, which a panic can't unwind through. It comes out of the call
+/// that ran the loop instead, with its own payload, and the loop can be run again.
+#[test]
+#[serial]
+fn test_callback_panic_reaches_the_caller() {
+    pipewire_native::init();
+
+    let ml = MainLoop::new(&Properties::new()).unwrap();
+    let mut panics = ml
+        .add_event(Box::new(|_| panic!("from a callback")))
+        .unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let mut sends = ml
+        .add_event(Box::new(move |_| tx.send(()).unwrap()))
+        .unwrap();
+
+    ml.enter();
+
+    for _ in 0..2 {
+        ml.signal_event(&mut panics).unwrap();
+        let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            ml.iterate(Some(LOOP_TIMEOUT))
+        }));
+        let payload = caught.expect_err("the callback's panic should come out of iterate");
+        assert_eq!(payload.downcast_ref::<&str>(), Some(&"from a callback"));
+    }
+
+    assert!(rx.try_recv().is_err());
+    ml.signal_event(&mut sends).unwrap();
+    ml.iterate(Some(LOOP_TIMEOUT)).unwrap();
+    rx.try_recv().expect("a later callback should run");
+
+    ml.leave();
+}
+
+/// The same for an I/O callback, through which every message from the server comes, and for the
+/// loop run by [MainLoop::run].
+#[test]
+#[serial]
+fn test_io_callback_panic_ends_run() {
+    pipewire_native::init();
+
+    let ml = MainLoop::new(&Properties::new()).unwrap();
+    let (reader, mut writer) = pipe().unwrap();
+    let _io = ml
+        .add_io(
+            reader.as_raw_fd(),
+            flags::Io::IN,
+            false,
+            Box::new(|_, _| panic!("from an I/O callback")),
+        )
+        .unwrap();
+    writer.write_all(b"Hello").unwrap();
+
+    let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| ml.run()));
+    let payload = caught.expect_err("the callback's panic should come out of run");
+    assert_eq!(
+        payload.downcast_ref::<&str>(),
+        Some(&"from an I/O callback")
+    );
+}

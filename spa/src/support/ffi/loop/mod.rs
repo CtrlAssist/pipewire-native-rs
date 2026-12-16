@@ -21,6 +21,7 @@ use crate::support::ffi::r#loop::common::result_from;
 
 pub mod common;
 pub mod control;
+mod panic;
 pub mod utils;
 
 struct SendRawPointer(*const c_void);
@@ -107,7 +108,7 @@ impl CLoopImpl {
             rmask: source_impl.c_source.rmask,
         };
 
-        (source_impl.func)(&source);
+        panic::guard((), || (source_impl.func)(&source));
     }
 
     fn add_source(loop_: &mut LoopImpl, source: &Source, func: Box<SourceFn>) -> io::Result<i32> {
@@ -199,7 +200,7 @@ impl CLoopImpl {
         let mut func = unsafe { Box::from_raw(user_data as *mut Box<InvokeFn>) };
         let data = unsafe { core::slice::from_raw_parts(data as *const u8, size) };
 
-        (func)(async_, seq, data)
+        panic::guard(-libc::ECANCELED, || (func)(async_, seq, data))
     }
 
     fn invoke(
@@ -218,7 +219,7 @@ impl CLoopImpl {
         // Double box to get a thin pointer to a Box<dyn ...>
         let invoke_func = Box::new(func);
 
-        result_from((funcs.invoke)(
+        let res = (funcs.invoke)(
             c_loop.iface.cb.data,
             Self::invoke_trampoline,
             seq,
@@ -226,7 +227,11 @@ impl CLoopImpl {
             data.len() as libc::size_t,
             block,
             Box::into_raw(invoke_func) as *mut c_void,
-        ))
+        );
+        // On the loop's own thread, the callback has just been run.
+        panic::resume();
+
+        result_from(res)
     }
 }
 
